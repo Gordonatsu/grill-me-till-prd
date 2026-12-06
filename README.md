@@ -25,7 +25,7 @@ Vague requests are where agent output goes wrong. When the spec is thin, the age
 1. **Acknowledge and continue** — restate what the answer settled, ask the next question.
 2. **Investigate before asking** — read the repo first.
 3. **Loop until nothing is undecided** — concrete picks only.
-4. **Deliver the PRD.**
+4. **Write the PRD into `prd/`** — save it as `prd/<YYYY-MM-DD>-<feature-slug>.md`, one versioned file per feature, then report the path.
 
 ## Example
 
@@ -42,13 +42,27 @@ You pick. It confirms what that settled, then moves to the next open branch: sto
 
 ## Output
 
+Each PRD is written to `prd/<YYYY-MM-DD>-<feature-slug>.md` — one versioned file per feature, named after the feature rather than the session. The document is structured so a new engineer or designer can build and test from it without asking the author anything.
+
 | Section | Content |
 | --- | --- |
-| Decisions | Each resolved branch and the option chosen |
-| Rationale | Why that option, from your stated constraints |
-| Scope | What is in, and explicitly what is out |
-| Assumptions | Defaults the agent proposed on your behalf, still unconfirmed |
-| Open questions | Anything the loop did not resolve |
+| Location | `prd/<YYYY-MM-DD>-<feature-slug>.md`, one file per feature, revised in place |
+| Document control | PRD ID, version, status, owner, contributors, dates, links to design and tickets |
+| Summary | One paragraph: what, for whom, why now, expected outcome |
+| Problem & context | The problem with cited evidence — research, tickets, analytics, current code — and why now |
+| Goals & metrics | Goals, success metrics with baseline → target, guardrails, explicit non-goals |
+| Users & use cases | Segments, jobs-to-be-done, prioritized user stories traced to goals |
+| Scope | In scope with the MVP cut line, and explicit out of scope |
+| Functional requirements | Numbered, atomic `FR-n` requirements with acceptance criteria and unhappy paths |
+| Non-functional requirements | Measurable performance, security, accessibility, i18n, and observability targets |
+| UX & design | Screen-by-screen flow and states, key copy, links to designs |
+| Technical constraints | Patterns to follow, data/API changes, migrations, flags — not full implementation |
+| Analytics | Events, properties, dashboards, and privacy rules |
+| Risks | Risk, likelihood, impact, mitigation, owner |
+| Dependencies & assumptions | External dependencies in flight, and assumptions the grill surfaced |
+| Rollout & launch | Release stages, flag rollout, migration, rollback, launch checklist |
+| Open questions | Every unresolved branch with owner and due date |
+| Appendix | Decision log for each grill branch, rejected alternatives, glossary |
 
 ## Install
 
