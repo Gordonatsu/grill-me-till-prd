@@ -5,7 +5,7 @@ to be made and recorded *before* the thing that makes it expensive to change you
 mind: writing the spec, writing the code, merging, shipping.
 
 Built on the [Agent Skills](https://agentskills.io) open standard, so they work in
-Claude Code, Qoder, and any agent that reads a `SKILL.md` folder.
+any coding agent that reads a `SKILL.md` folder.
 
 ## Index
 
