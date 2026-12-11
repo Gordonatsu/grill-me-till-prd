@@ -49,6 +49,23 @@ A failing gate is fixed before review, not reported and moved past. Treat it as 
 
 Reviewers never edit. Dispatch them in parallel. Ask before dispatching cloud reviewers (see *Gates*). Transport, agent IDs and polling: `references/cloud-review.md`. Briefs and the finding format: `references/reviewer-briefs.md`. The tests-and-edge-cases lens is sharper with the book's test strategy behind it: load `ruthless-testing` when briefing that lens or judging its findings.
 
+**Security routing.** Before setting the roster, match the changed paths against these categories:
+
+| Category | Path fragments |
+|---|---|
+| authn / authz | login, session, token, oauth, saml, mfa, password, recovery |
+| crypto | key, certificate, tls, signing, hashing, encrypt, vault, kms, secret |
+| permissions | rbac, acl, policy, role, grant, scope, admin, privilege, sudo |
+| payments | payment, billing, ledger, wallet, balance, refund, payout, transfer, checkout |
+| personal data | pii, profile, email, address, phone, location, consent, gdpr, analytics, log |
+| infra | `.env`, docker, k8s, terraform, CI workflow, nginx, cors, csp, header |
+| dependencies | manifests and lockfiles |
+| untrusted input | upload, file, parse, deserialization, template, render, exec, eval, shell |
+| api surface | route, controller, graphql, webhook, public endpoint |
+| data access | migration, schema, sql, query, orm |
+
+Any match → put the security auditor in the roster automatically and show which categories matched: a **Security Auditor** agent where one is configured, otherwise a fresh subagent briefed as a hostile third-party reviewer with no sight of the author's conclusions. On a huge change it replaces the *security & trust boundaries* lens in the table above rather than adding to it — one hostile pass with the domain skills behind it beats a shallow lens doing the same job. The set is deliberately broad: it trades precision for coverage, and the matched list is how the user judges whether the gate fired for the right reason. No match → offer it at the roster gate. Its findings use the same score bands. `references/security-lifecycle.md` carries why an independent hostile pass is the only review that finds cross-level flaws, and the fix-the-class rule that closes a security finding.
+
 **Score every finding:** `score = round(frequency × severity / 2.5)`, each axis 1–5.
 
 - **8+** → must-fix
@@ -66,7 +83,7 @@ Reviewers never edit. Dispatch them in parallel. Ask before dispatching cloud re
 ## Phase 3 · ship
 
 1. **Detect the path.** Protected main, or other people push to it → branch and open a PR (`gh`, or gstack `/ship`). Your own repo with a writable main → `git pull --rebase`, then push to main.
-2. **Security.** Run the L3 deep review on the diff (`security-scan` skill). It blocks the push. If L3 is switched off in Qoder Security settings, say so plainly and ask whether to push without it.
+2. **Security.** Two checks, two tools. The security auditor's findings from phase 2 are ruled first: must-fix items fixed, 5–7 band raised with the user. Then run the L3 deep review on the diff (`security-scan` skill). Both block the push. If security paths matched and the auditor never ran, stop — that is a skipped gate, not a waived one. If L3 is switched off in your security settings, say so plainly and ask whether to push without it.
 3. **Approve the push.** Stop immediately before it and ask. Refuse to run with uncommitted changes.
 4. **Delivery check.** Confirm what you are handing over, not just that it runs: the documentation is built in rather than bolted on, the comments explain *why* rather than restating the code, the people receiving it know what to expect, and you would put your name on it. Detail and the writing rules: `references/delivery.md`.
 5. **Watch CI** to completion (`gh run watch`, in the background). Green → continue. Red → show the failing job and its logs, stop, and let the user choose fix-forward or revert. Give up after about 20 minutes and hand back with the current status.
@@ -80,7 +97,7 @@ Use `AskUserQuestion` with concrete options.
 
 1. The 5–7 rating band, with both axis scores.
 2. Approval of the must-fix list.
-3. **Before every review:** show the roster and the size of the change, then ask whether to run the cloud reviewers (spends Credits), run local-only, or skip the review.
+3. **Before every review:** show the roster and the size of the change, then ask whether to run the cloud reviewers (spends Credits), run local-only, or skip the review. Name the security auditor in the roster when security paths matched, with the categories that fired — it is auto-routed, so the question is about the cloud seats, not about it.
 4. The push itself.
 5. The L4 cloud scan after landing on risky changes — state that it uploads code to the cloud and spends Credits, then ask whether to run it and on what scope.
 6. Red CI: fix-forward or revert.
@@ -90,6 +107,7 @@ Use `AskUserQuestion` with concrete options.
 
 Say what did not run. Never imply a check passed.
 
+- Security auditor will not dispatch — the agent is not configured, its model alias is unavailable, or quota killed it → brief a fresh subagent as the hostile reviewer from the auditor's own instructions and say the configured auditor did not run.
 - Cloud reviewer unreachable or past about 15 minutes → continue with local reviewers only, and say so.
 - Non-GitHub remote → no cloud seat; local reviewers only, and say so.
 - No git repo or no remote → skip phase 3 and say so.
@@ -101,6 +119,7 @@ Say what did not run. Never imply a check passed.
 - `references/cloud-review.md` — cloud reviewer seats, session creation, token handling, polling.
 - `references/reviewer-briefs.md` — briefs for the local lenses, the cloud reviewers and the second opinion, plus the finding format.
 - `references/delivery.md` — what to check before landing: documentation built in, comments that explain why, expectations communicated, work you would sign.
+- `references/security-lifecycle.md` — secure development lifecycle, gated development, the vulnerability cycle and disclosure, incident response, and why vendor-paid assurance under-delivers. Read it when security paths matched, when someone offers a certificate or a process as proof of safety, or when a finding raises "why wasn't this caught earlier".
 
 Four sibling skills are named above (`expert-debugging`, `ruthless-testing`,
 `refactoring-discipline`, `grill-me-till-prd`). Load them by name; the first

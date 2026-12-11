@@ -25,6 +25,8 @@ Three fresh `general-purpose` subagents, dispatched in parallel, one lens each, 
 2. **Data and migrations** — "Review the diff for data defects: destructive or irreversible migrations, schema changes without a rollback, lost writes, unbounded queries, cache invalidation, and backfills that can corrupt existing rows."
 3. **Tests and edge cases** — "Review the diff for coverage of the behaviour that changed, and for edge cases the change breaks: empty and null input, concurrency, retries, partial failure, and error paths that are now wrong or unreachable."
 
+When security paths matched, lens 1 is replaced by the security auditor rather than run alongside it. It carries its own domain scope, routing to the `security-expert` skills, and the same finding format, so it needs no brief beyond the diff, the changed paths, and the phase being pre-merge.
+
 ## Cloud reviewers
 
 Message text for `send_session_events`:
