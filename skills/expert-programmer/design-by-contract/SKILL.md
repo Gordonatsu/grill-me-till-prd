@@ -6,120 +6,143 @@ disable-model-invocation: true
 
 # Design by Contract
 
-**You Can't Write Perfect Software** (Tip 30). Accept it as an axiom of life. Perfect software does not exist; no one has ever written a piece of it, and it is unlikely you will be the first. Unless you accept this, you will waste time and energy chasing an impossible dream.
+**Tip 30 — you can't write perfect software.** Treat it as an axiom of life: nobody has
+ever written a piece of it, and refusing to accept the premise wastes energy on an
+impossible dream. So code defensively — against other people's mistakes *and your own*.
 
-So code defensively — against other people's mistakes *and your own*.
+## 1. Write the contract (Tip 31)
 
-## The contract
-
-A contract defines your rights and responsibilities, as well as those of the other party, with agreed repercussions if either party fails to abide by it. A correct program does no more and no less than it claims to do. Documenting and verifying that claim is the heart of Design by Contract (DBC).
-
-**Design with Contracts** (Tip 31).
+A contract defines your rights and responsibilities and the other party's, with an agreed
+repercussion if either side fails. A correct program does no more and no less than it claims;
+documenting and verifying that claim is Design by Contract.
 
 | Element | What it says | Whose responsibility |
 |---|---|---|
-| **Precondition** | What must be true in order for the routine to be called; the routine's requirements | The caller's. A routine should never be called when its preconditions would be violated. |
-| **Postcondition** | What the routine is guaranteed to do; the state of the world when the routine is done | The routine's. The fact that a routine has a postcondition implies it will conclude — infinite loops are not allowed. |
-| **Class invariant** | A condition that is always true from the perspective of a caller | The class's. It may not hold during internal processing, but by the time the routine exits and control returns to the caller, it must be true. |
+| **Precondition** | What must be true for the routine to be called | The **caller's** — never call it when the precondition would be violated |
+| **Postcondition** | The state of the world when the routine is done | The **routine's** — having a postcondition implies it terminates; infinite loops are not allowed |
+| **Class invariant** | A condition always true *from the caller's perspective* | The **class's** — may be broken during internal work, must hold on return |
 
-The whole contract reads:
+> If the caller meets every precondition, the routine guarantees every postcondition and
+> invariant holds when it completes.
 
-> If all the routine's preconditions are met by the caller, the routine shall guarantee that all postconditions and invariants will be true when it completes.
+A failure by either party triggers the agreed remedy — raise, or terminate. **Failing the
+contract is a bug**, which is why preconditions are not a place to validate user input.
 
-If either party fails to live up to the terms, a remedy agreed in advance is invoked — an exception is raised, or the program terminates. **Failure to live up to the contract is a bug.** It is not something that should ever happen, which is why preconditions should not be used to perform things such as user-input validation.
+**Be strict in what you accept, promise as little as possible in return.** Accept anything and
+promise the world and you have a lot of code to write.
 
-### Be strict in what you accept, promise as little as possible in return
+**Who checks the precondition?** Neither party, where the language does it: the check runs
+before entry, so the routine never sees a violating parameter. Explicit checking is therefore
+the caller's job. `sqrt` requires a non-negative argument; if the user enters `-4`, the caller
+terminates, warns and re-reads, or makes it positive and appends `i` — **none of it is
+`sqrt`'s problem.** Putting the domain in the precondition moves correctness to where it
+belongs.
 
-Write "lazy" code. If your contract indicates that you will accept anything and promise the world in return, then you have a lot of code to write.
+**Inheritance** follows Liskov Substitution: subclasses must be usable through the base
+interface with no user-visible difference. Specify the contract once in the base class and it
+applies to every future subclass. A subclass may accept *wider* input or guarantee *more*, but
+never less than its parent. Without a contract the compiler only checks signatures.
 
-### Who checks the precondition?
+**DBC is a design technique, not a language feature.** Without automatic checking, still write
+the contracts as comments — a place to start looking when trouble strikes. What plain
+assertions cannot do: propagate down an inheritance hierarchy (overridden methods need the
+base invariants called manually); refer to **old** values as they were on entry (you must save
+them); and check calls into the runtime and libraries, which is exactly the boundary where
+problems surface. Where the language lacks support, use a contract library or preprocessor
+that turns contract comments into verifying code, and run it in CI.
 
-Neither party, when the language does it for you: the check happens before the routine itself is entered, so the routine never sees a parameter that violates its precondition. Any explicit checking of parameters must be performed by the caller.
+## 2. Invariants beyond the routine
 
-**Worked example.** A program reads a number from the console, calls `sqrt`, and prints the result. `sqrt` has a precondition: its argument must not be negative. If the user enters a negative number, it is up to the calling code to ensure it never gets passed to `sqrt` — it could terminate, warn and re-read, or make the number positive and append an "i". Whatever its choice, **this is definitely not `sqrt`'s problem.** Expressing the domain in the precondition shifts the burden of correctness to the caller, where it belongs.
+- **Loop invariant** — the loop's eventual goal, generalised so it also holds before entry and
+  each iteration. A miniature contract: true before the loop, preserved by the body, therefore
+  true at termination. Use it against the banana problem, fencepost and off-by-one errors.
+- **Semantic invariant** — an inviolate requirement, a "philosophical contract". Do not confuse
+  a fixed law with a policy that changes with the next management regime; it must be central to
+  the thing's meaning. State it unambiguously in the documentation. Example:
+  `ERR IN FAVOR OF THE CONSUMER` — under any failure mode, never process a duplicate transaction.
 
-### Contracts and inheritance
+## 3. Crash early (Tip 32)
 
-Adhere to the Liskov Substitution Principle:
+Crash, don't trash. When something declared impossible has just happened, **the program is no
+longer viable**; anything it does from then on is suspect, so terminate it. A dead program does
+far less damage than a crippled one writing corrupted rows into a vital database. Give every
+`case`/`switch` a `default` clause so you learn when the impossible happened.
 
-> Subclasses must be usable through the base class interface without the need for the user to know the difference.
+## 4. Assert what cannot happen (Tip 33)
 
-Specify a contract once, in the base class, and it applies to every future subclass automatically. A subclass may accept a wider range of input, or make stronger guarantees — but it must accept at least as much, and guarantee as much, as its parent.
+Every time you think "but of course that could never happen," add code to check it.
 
-Without a contract, all the compiler can do is ensure a subclass conforms to a particular method signature. With a base-class contract, no future subclass can alter the meaning of your methods.
+- The asserted condition **must not have a side effect** — that is how you build a Heisenbug.
+- Assertions can be compiled out, so never put required code inside one.
+- Not a substitute for error handling: assertions check the impossible, so don't assert that
+  user input is `'Y'` or `'N'`.
+- Failure need not `exit`. If resources must be freed, throw, jump to an exit point, or call a
+  handler — but the code in those dying milliseconds must not rely on the data that failed.
 
-### Implementing DBC without language support
+**Leave assertions on in production.** Stripping them is crossing a high wire without a net
+because you once made the walk in practice. Both premises are wrong: testing does not find all
+bugs — you will exercise a minuscule fraction of the permutations — and the production world is
+not safe. Nothing gnaws a cable or fills a log disk during testing. Checking every error is the
+first line of defence; assertions are the second, catching what you missed. If a specific check
+hurts performance, make *that* one optional and leave the rest.
 
-DBC is a design technique. Even without automatic checking, put the contract in the code as comments — you still get a real benefit, and at minimum the commented contracts give you a place to start looking when trouble strikes.
+## 5. Exceptions for exceptional problems (Tip 34)
 
-What plain assertions cannot do:
+An exception is an immediate, non-local transfer of control — a cascading `goto`. Using
+exceptions in normal flow gives you spaghetti readability and breaks encapsulation, because
+routines and callers become coupled through the handling.
 
-- **No propagation down an inheritance hierarchy.** If you override a base-class method that has a contract, the assertions implementing it will not be called correctly unless you duplicate them manually. You must call the class invariant (and all base-class invariants) manually before exiting every method.
-- **No concept of "old" values** — values as they existed on entry. You must save them yourself in the precondition to use them in the postcondition.
-- **The runtime system and libraries are not designed to support contracts**, so those calls are not checked. This is a big loss: problems are most often detected at the boundary between your code and the libraries it uses.
+- **The test:** assume an uncaught exception terminates the program and ask *will this code
+  still run if I remove all the exception handlers?* If no, you are handling the ordinary.
+- **The decision rule:** if the thing *should* have been there, raise — something unexpected
+  happened. If you have no idea whether it should exist, not finding it is unexceptional; return an error.
+- **Error handlers are the alternative** when exceptions get tedious or fail across the
+  local/remote boundary: wrap the remote object in a non-remote class and let clients register
+  a handler per error category.
 
-In languages without a built-in facility, use a contract-checking library or preprocessor that turns contract comments into verifying code, and run it in CI.
+## 6. Finish what you start (Tip 35)
 
-## Other invariants
+The routine or object that allocates a resource owns deallocating it — transactions, memory,
+files, threads and windows all follow the same pattern.
 
-- **Loop invariants.** A statement of the eventual goal of a loop, generalised so that it is also valid before the loop executes and on each iteration. A miniature contract. The invariant must be true before the loop runs, the body must keep it true, so it holds when the loop terminates and the result is valid. Use them against the banana problem, fencepost errors and off-by-one errors.
-- **Semantic invariants.** Express inviolate requirements — a "philosophical contract". Do not confuse requirements that are fixed, inviolate laws with policies that might change with a new management regime. A semantic invariant must be central to the very meaning of a thing, not subject to the whims of policy. State it clearly and unambiguously and make it a well-known part of your documentation. Example: `ERR IN FAVOR OF THE CONSUMER` — no matter what failure mode happens, never process a duplicate transaction.
+1. **Balance in one place.** Open and close in the same routine so the pairing is visible; never
+   let a hidden global or a second routine own half the lifecycle.
+2. **Deallocate in reverse allocation order**, or a resource holding references to another orphans it.
+3. **Allocate the same set in the same order everywhere** — the standard deadlock avoidance.
+4. **Encapsulate in a class** where the language allows: constructor acquires, destructor
+   releases. With `finally`/`defer`/`with`, use the construct; releasing in both the normal path
+   and the handler is a DRY violation waiting to bite.
+5. **When you cannot balance, make a semantic invariant**: decide who owns the data in an
+   aggregate and implement it consistently — recursively free substructures, deliberately orphan
+   them, or refuse to deallocate while they are referenced.
+6. **Check the balance.** Wrappers that count allocations plus assertions at logic-dictated points
+   — at the top of a long-running request loop, assert usage did not grow since the last
+   iteration — and leak detection in CI.
 
-## Crash early
+## Checklist
 
-**Crash Early** (Tip 32). Crash, don't trash.
+- [ ] Every public routine states precondition, postcondition; every class states its invariant.
+- [ ] No user-input validation hiding inside a precondition.
+- [ ] As strict as possible accepting, as modest as possible promising.
+- [ ] Subclass contracts only widen acceptance or strengthen guarantees.
+- [ ] Assertions side-effect free and still enabled in production.
+- [ ] Every `switch` has a `default`; every impossible case is asserted.
+- [ ] Exceptions fail the "remove all handlers" test — i.e. they are genuinely exceptional.
+- [ ] Each allocation has a visible matching release, or a documented ownership invariant.
 
-All errors give you information. You could convince yourself the error can't happen and ignore it. Instead, tell yourself that if there is an error, something very, very bad has happened.
+## Output
 
-When your code discovers that something that was supposed to be impossible just happened, **your program is no longer viable**. Anything it does from this point forward becomes suspect, so terminate it as soon as possible. A dead program normally does a lot less damage than a crippled one. The alternative may be to continue, writing corrupted data to a vital database.
-
-Give every `case`/`switch` a `default` clause — you want to know when the "impossible" has happened.
-
-## Assertive programming
-
-**If It Can't Happen, Use Assertions to Ensure That It Won't** (Tip 33).
-
-Whenever you find yourself thinking "but of course that could never happen," add code to check it.
-
-- The condition passed to an assertion **must not have a side effect** — that is how you create a Heisenbug, where debugging changes the behaviour of the system being debugged.
-- Assertions may be turned off at compile time — never put code that must be executed into an assert.
-- Do not use assertions in place of real error handling. Assertions check for things that should never happen; do not assert that user input is `'Y'` or `'N'`.
-- An assertion failure need not call `exit`. If you need to free resources, have the failure generate an exception, jump to an exit point, or call an error handler — but make sure the code you run in those dying milliseconds does not rely on the information that triggered the failure.
-
-### Leave assertions turned on
-
-Turning off assertions when you deliver to production is like crossing a high wire without a net because you once made it across in practice. Two assumptions are patently wrong:
-
-1. That testing finds all the bugs. For any complex program you are unlikely to test even a minuscule percentage of the permutations your code will be put through.
-2. That the production world is safe. During testing, nothing gnaws through a communications cable, no one exhausts memory, log files do not fill the disk. In production, they might. Your first line of defence is checking for any possible error; your second is using assertions to detect those you missed.
-
-If you do have performance issues, **turn off only those assertions that really hit you** — make that particular check optional and leave the rest in.
-
-## Exceptions
-
-**Use Exceptions for Exceptional Problems** (Tip 34).
-
-Exceptions should rarely be used as part of a program's normal flow; reserve them for unexpected events. An exception is an immediate, non-local transfer of control — a kind of cascading goto. Programs that use exceptions as part of normal processing suffer the readability and maintainability problems of classic spaghetti code, and break encapsulation: routines and their callers become more tightly coupled via exception handling.
-
-**The test:** assume that an uncaught exception will terminate your program, and ask yourself: *"Will this code still run if I remove all the exception handlers?"* If the answer is "no," then maybe exceptions are being used in non-exceptional circumstances.
-
-**The decision rule:** if the thing should have been there, an exception is warranted — something unexpected happened. If you have no idea whether it should exist, then not finding it is not exceptional, and an error return is appropriate.
-
-**Error handlers are an alternative.** A routine registered to be called when a category of error is detected. Useful when exception handling becomes tedious and makes it hard to write code that works both locally and remotely — for example, wrap a remote object in a class that is not remote, and let clients register a handler.
-
-## Balancing resources
-
-**Finish What You Start** (Tip 35). The routine or object that allocates a resource should be responsible for deallocating it.
-
-1. **Balance in one place.** Open and close in the same routine, so it is apparent that for every open there will be a corresponding close. Never let a hidden global or a second routine own half the lifecycle.
-2. **Nest allocations.** Deallocate in the opposite order to that in which you allocated, so you do not orphan resources when one resource contains references to another.
-3. **Allocate in a consistent order.** When allocating the same set of resources in different places, always allocate them in the same order. This reduces the possibility of deadlock.
-4. **Encapsulate resources in classes** where the language allows — the constructor acquires, the destructor releases. In languages with `finally`/`defer`/`with`, use the language construct rather than duplicating the release in both the normal path and the handler; freeing a resource in two places is a DRY violation and a maintenance problem waiting to happen.
-5. **When you cannot balance**, establish a **semantic invariant** for memory allocation: decide who is responsible for data in an aggregate structure, make it explicit, and implement it consistently. Three options: the top-level structure recursively frees its substructures; the top-level structure is deallocated and unreferenced substructures are orphaned; the top-level structure refuses to deallocate itself if it contains any substructures.
-6. **Check the balance.** Build wrappers that track allocations and deallocations, and assert the expected state at points where program logic dictates it — for example, at the top of a long-running request loop, check that resource usage has not increased since the last iteration. Use leak-detection tooling in CI.
+Per interface reviewed: the **precondition**, the **postcondition**, the **invariant**, and
+which of the three is missing or misplaced — with the caller/culprit named, not the symptom.
+Flag contract-as-input-validation, side-effecting asserts, handler-only-for-flow, and split
+resource lifecycles by file and line. Then one verdict: is this module's failure mode *a bug
+someone will find* or *corruption nobody will find*. Read
+`references/contracts.md` when a contract meets inheritance or the language has no DBC support,
+`references/crash-and-assert.md` when deciding raise-vs-return, and
+`references/balancing-resources.md` when a leak or deadlock is the actual complaint.
 
 ## References
 
-- `references/contracts.md` — DBC in depth: the contract elements, inheritance, language support, loop and semantic invariants.
-- `references/crash-and-assert.md` — dead programs tell no lies, assertive programming, and when to use exceptions.
-- `references/balancing-resources.md` — finish what you start, nested allocation, exceptions, and checking the balance.
+- `references/contracts.md` — Tip 31 in depth: the contract elements, worked `sqrt` example, Liskov, language support, loop and semantic invariants.
+- `references/crash-and-assert.md` — Tips 32–34: dead programs tell no lies, assertive programming, leaving assertions on, exceptions and error handlers.
+- `references/balancing-resources.md` — Tip 35: balance in one place, nesting and ordering, objects and exceptions, checking the balance.

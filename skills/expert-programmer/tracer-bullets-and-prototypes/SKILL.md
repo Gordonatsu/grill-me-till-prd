@@ -6,112 +6,88 @@ disable-model-invocation: true
 
 # Tracer Bullets, Prototypes and Domain Languages
 
-Three tools for reducing the cost of being wrong. They are not the same thing; pick deliberately.
+Three ways to make being wrong cheap. They are not interchangeable — the code you expect to
+keep differs, so choose deliberately. Prototyping is the reconnaissance that happens before
+a single tracer bullet is fired.
 
-| | Tracer bullet | Prototype |
-|---|---|---|
-| Goal | Find the target — prove the whole system hangs together | Learn — answer a few specific questions |
-| Code you produce | Lean but complete; **not disposable** | **Disposable** |
-| What happens next | You flesh it out; the skeleton stays | You throw it away and recode properly |
-| Contains | All the error checking, structuring, documentation and self-checking any production code has | Wrong results, missing error handling, no docs |
-| Best when | You need to know how the application as a whole hangs together | A specific aspect carries risk or is unproven |
+| | Tracer bullet (Tip 15) | Prototype (Tip 16) | Domain language (Tip 17) |
+|---|---|---|---|
+| Goal | Prove the system hangs together end to end | Answer a few specific questions | Make the code speak how the problem is spoken |
+| Code | Lean but complete — **you keep it** | **Disposable** | You keep the language; the parser is yours |
+| Contains | All the error checking, structure, docs and self-checking of production code | Wrong results, no error handling, no docs | Domain vocabulary, syntax, validation |
+| Use when | You need to know how the whole application fits together | One aspect carries risk or is unproven | Users state rules in crisp, bounded sentences |
 
-Think of prototyping as the reconnaissance and intelligence gathering that takes place before a single tracer bullet is fired.
+## 1. Fire tracer bullets to find the target
 
-## Tracer bullets
+**Tip 15.** Two ways to shoot a machine gun in the dark: calculate range, elevation and
+azimuth, model the environment, and hope — or use ammunition that leaves a visible trail so
+you see the miss and adjust. Use tracer code when you are not certain of the target: vague
+requirements, unfamiliar algorithms or libraries, an environment that will change before you
+finish.
 
-**Use Tracer Bullets to Find the Target** (Tip 15).
+1. Build the framework end to end — front end, the libraries representing the domain
+   objects, the structure that converts between them.
+2. Wire every component with trivial but *real* implementations: a query that lists all rows
+   in a table, first-come-first-served packing, a simple working UI.
+3. Verify the whole path: UI talks to libraries, libraries serialise and unserialise, the
+   server actually generates the target query.
+4. Show it. Then add functionality by growing each component **in parallel** — a new query
+   type in the UI means the library grows and query generation gets more sophisticated.
 
-There are two ways to fire a machine gun in the dark. You can calculate range, elevation and azimuth, model the environment, consult the tables, and hope. Or you can use tracer bullets — ammunition that leaves a visible pyrotechnic trail, so you see immediately whether you are hitting the target, and adjust.
+**Tracer code is not disposable.** You write it for keeps; it simply is not fully
+functional. Payoffs: users see something working early and tell you how close each iteration
+lands; developers get a structure instead of a blank page; you have an integration platform,
+so you integrate daily instead of in one big bang; a sponsor demo always exists; progress is
+measurable instead of "95% complete" every week.
 
-Use tracer code when you are not 100% certain of where you are going: requirements are vague, the algorithms, techniques, languages or libraries are unfamiliar, and the environment will change before you finish.
+Expect the first shots to miss — "that's not what I meant", data unavailable where you need
+it, performance problems looming. A small body of code has low inertia: adjust aim rather
+than defending the first answer.
 
-**Procedure**
+## 2. Prototype to learn
 
-1. Build the framework end to end: the front end, the libraries that represent the domain objects, and the structure for converting between them.
-2. Wire every component together with trivial but real implementations — a query that lists all rows in a table, a first-come-first-served packing algorithm, a simple working UI.
-3. Verify the whole path works: UI talks to libraries, libraries serialise and unserialise, the server generates the target query.
-4. Show it. Then add functionality by augmenting each component of the tracer code in parallel — when the UI adds a new query type, the library grows and the query generation gets more sophisticated.
+**Tip 16.** The value is the lessons, not the code. Prototypes need not be code at all:
+Post-it notes for workflow and application logic, a whiteboard drawing or nonfunctional
+mock-up for a UI.
 
-**Tracer code is not disposable.** You write it for keeps. It contains all the error checking, structuring, documentation and self-checking that any piece of production code has. It simply is not fully functional.
+Build one for anything carrying risk, anything untried or critical to the final system,
+anything you are not comfortable with: **architecture, new functionality in an existing
+system, structure or contents of external data, third-party tools or components, performance,
+user interface design.**
 
-### The five advantages
+| You may ignore | Meaning |
+|---|---|
+| **Correctness** | Dummy data where appropriate |
+| **Completeness** | One preselected input, one menu item |
+| **Robustness** | Stray off the path and it crashes — that's fine |
+| **Style** | Little or no commenting and documentation |
 
-- **Users get to see something working early.** If you have communicated what you are doing, they know they are seeing something immature. They will not be disappointed by a lack of functionality; they will be ecstatic to see visible progress, and they will tell you how close to the target each iteration is.
-- **Developers build a structure to work in.** The most daunting piece of paper is the one with nothing written on it. Once the end-to-end interactions are embodied in code, your team does not need to pull as much out of thin air.
-- **You have an integration platform.** The system is connected end to end, so you have an environment to add new unit-tested pieces to. Instead of a big-bang integration, you integrate every day, often many times a day. The impact of each change is more apparent and the interactions more limited, so debugging and testing are faster and more accurate.
-- **You have something to demonstrate.** Project sponsors want demos at the most inconvenient times. With tracer code you always have something to show.
-- **You have a better feel for progress.** Developers tackle use cases one by one. It is far easier to measure performance and demonstrate progress, and you avoid monolithic blocks of code reported as 95% complete week after week.
+Implement in a language *higher-level* than the rest of the project so you can defer details,
+including data types, and script low-level pieces into new configurations. Exception:
+investigating **absolute** rather than relative performance forces you close to the target
+language.
 
-### Tracer bullets don't always hit their target
+An architecture prototype needs no particularly functional modules — a whiteboard, index cards
+or Post-its may suffice. Look for how the system hangs together: are the responsibilities of
+major components defined and appropriate; are their collaborations defined; is coupling
+minimised; can you spot potential duplication; are interface definitions and constraints
+acceptable; **does every module have an access path to the data it needs during execution,
+and have it when it needs it?** The last question generates the most surprises and the most
+valuable results.
 
-Tracer bullets show what you are hitting. This may not always be the target. You then adjust your aim until they are on target. That is the point.
+**Say the code is disposable before you start.** Prototypes mislead by looking complete, and
+sponsors will deploy the balsa-wood car into rush-hour traffic. If your culture would misread
+the purpose, use a tracer bullet instead and you keep a solid framework. If you find yourself
+unable to give up details, ask whether you are prototyping at all.
 
-Do not be surprised if your first couple of attempts miss: the user says "that's not what I meant," data you need isn't available when you need it, or performance problems seem likely. Work out how to change what you have to bring it nearer the target. A small body of code has low inertia — it is easy and quick to change.
+## 3. Program close to the problem domain
 
-## Prototypes
-
-**Prototype to Learn** (Tip 16). Prototyping is a learning experience. Its value lies not in the code produced, but in the lessons learned.
-
-Build prototypes to analyse and expose risk, and to offer chances for correction at a greatly reduced cost. Target a prototype at one or more specific aspects of a project.
-
-Prototypes need not be code. Post-it notes are great for prototyping dynamic things such as workflow and application logic. A user interface can be prototyped as a drawing on a whiteboard, a nonfunctional mock-up in a design tool, or an interface builder.
-
-### What to prototype
-
-Anything that carries risk. Anything that hasn't been tried before, or that is absolutely critical to the final system. Anything unproven, experimental, or doubtful. Anything you aren't comfortable with:
-
-- Architecture
-- New functionality in an existing system
-- Structure or contents of external data
-- Third-party tools or components
-- Performance issues
-- User interface design
-
-### What details you may ignore
-
-- **Correctness.** You may be able to use dummy data where appropriate.
-- **Completeness.** The prototype may function only in a very limited sense — perhaps one preselected piece of input data and one menu item.
-- **Robustness.** Error checking is likely to be incomplete or missing entirely. If you stray from the predefined path, the prototype may crash and burn in a glorious display of pyrotechnics. That's okay.
-- **Style.** Prototype code probably doesn't have much in the way of comments or documentation. You may produce reams of documentation as a result of your experience with the prototype, but comparatively very little on the prototype system itself.
-
-Because a prototype should gloss over details and focus on specific aspects, implement it in a very high-level language — higher than the rest of the project. A high-level scripting language lets you defer many details (including specifying data types) and still produce a functional, if incomplete or slow, piece of code. If you are investigating absolute — not relative — performance, you will need to stick to a language close in performance to the target language. Scripting languages also work well as glue to combine low-level pieces into new configurations.
-
-### Prototyping architecture
-
-Unlike tracer bullets, none of the individual modules in an architectural prototype need to be particularly functional. You may not even need to code — prototype on a whiteboard, with Post-it notes or index cards. Look for how the system hangs together as a whole, deferring details:
-
-- Are the responsibilities of the major components well defined and appropriate?
-- Are the collaborations between major components well defined?
-- Is coupling minimized?
-- Can you identify potential sources of duplication?
-- Are interface definitions and constraints acceptable?
-- Does every module have an access path to the data it needs during execution? Does it have that access when it needs it?
-
-This last item tends to generate the most surprises and the most valuable results from the prototyping experience.
-
-### How not to use prototypes
-
-Before you embark on any code-based prototyping, make sure that everyone understands that you are writing disposable code.
-
-- Prototypes can be deceptively attractive to people who don't know that they are just prototypes. You must make it very clear that this code is disposable, incomplete, and unable to be completed.
-- It is easy to become misled by the apparent completeness of a demonstrated prototype, and project sponsors or management may insist on deploying the prototype — or its progeny — if you don't set the right expectations. Remind them that you can build a great prototype of a new car out of balsa wood and duct tape, but you wouldn't try to drive it in rush-hour traffic.
-- If you feel there is a strong possibility in your environment or culture that the purpose of prototype code may be misinterpreted, you may be better off with the tracer bullet approach. You will end up with a solid framework on which to base future development.
-- If you find yourself in an environment where you cannot give up the details, ask yourself if you are really building a prototype at all. Perhaps a tracer bullet style of development would be more appropriate.
-
-## Domain languages
-
-**Program Close to the Problem domain** (Tip 17).
-
-Computer languages influence how you think about a problem. Conversely — and more importantly — the language of the problem domain may also suggest a programming solution.
-
-Write code using the vocabulary of the application domain. In some cases, go to the next level and actually program using the vocabulary, syntax and semantics — the language — of the domain.
-
-When you listen to users of a proposed system, they might be able to tell you exactly how it should work:
-
-> Listen for transactions defined by ABC Regulation 12.3 on a set of X.25 lines, translate them to XYZ Company's format 43B, retransmit them on the satellite uplink, and store for future analysis.
-
-If your users have a number of such well-bounded statements, invent a mini-language tailored to the application domain that expresses exactly what they want:
+**Tip 17.** Languages shape how you think about a problem, and the domain's language suggests
+a solution back. Write code in the vocabulary of the application; sometimes go further and
+program in its syntax and semantics. When users say things like *"listen for transactions
+defined by ABC Regulation 12.3 on a set of X.25 lines, translate them to format 43B,
+retransmit on the satellite uplink, store for analysis"*, invent a mini-language that
+expresses exactly that:
 
 ```
 From X25LINE1 (Format=ABC123) {
@@ -120,48 +96,64 @@ From X25LINE1 (Format=ABC123) {
 }
 ```
 
-This language need not be executable. Initially it could be simply a way of capturing the user's requirements — a specification. Then consider taking it a step further and actually implementing the language. Your specification has become executable code.
+It need not be executable at first — a specification is enough; implementing it makes the
+specification executable. A new requirement ("negative balances aren't stored, echo them in
+the original format") becomes a small edit, not a recompile. End users are not expected to
+program in it; you are working closer to their domain.
 
-When a new requirement arrives — transactions with negative balances shouldn't be stored and should be sent back in the original format — it is a small edit, not a recompile.
+**The application has many users** — the end user, plus operations staff, configuration and
+test managers, support and maintenance programmers, and future developers. Each has a problem
+domain you can build a language for.
 
-We are not suggesting that your end users actually program in these languages. You are giving yourself a tool that lets you work closer to their domain.
+Writing in the domain also lets you report domain-specific errors: not
+`Syntax error: undeclared identifier` but
+`"AB123" is not a format. Known formats are ABC123, XYZ43B, PDQB, and 42.`
 
-**Remember there are many users of an application.** There is the end user, who understands the business rules and the required outputs. There are also secondary users: operations staff, configuration and test managers, support and maintenance programmers, and future generations of developers. Each has their own problem domain, and you can generate mini-environments and languages for all of them.
+Three implementation routes, in rising effort:
 
-### Domain-specific errors
+- **Line-oriented, easily parsed** — the common case: `switch` statements or regexes in a
+  scripting language, designed so adding a command stays simple.
+- **Formal syntax** — define it in BNF first; converting the grammar into parser-generator
+  input is then trivial.
+- **Extend an existing language** — embed a scripting language and write in domain terms.
 
-If you are writing in the problem domain, you can also perform domain-specific validation, reporting problems in terms your users can understand. If the user misspells the format name, a general-purpose language gives you `Syntax error: undeclared identifier`. A mini-language lets you say:
+Two axes to place a language on. **Data languages** emit a structure the application consumes
+(mail-transport config, a resource file describing menus and widgets); **imperative
+languages** execute, carrying statements and control flow — script a legacy screen-scraping
+interaction so a moved field changes a high-level description instead of low-level code.
+**Stand-alone** languages generate artifacts, including metadata, and the program never sees
+the source: invent one schema language and emit SQL, application types and web pages from it.
+**Embedded** languages execute inside the running app, so behaviour changes without compiling.
 
-```
-"AB123" is not a format. Known formats are ABC123, XYZ43B, PDQB, and 42.
-```
+A richer grammar costs implementation time and buys **extendibility and maintenance**. Parsing
+a "real" language is harder to write but far easier to read and extend, and languages too
+simple to parse tend to be cryptic. Applications outlive their expected lifetimes, so adopt
+the readable language up front — the effort returns many times over in support cost.
 
-### Implementing a mini-language
+## Checklist
 
-- **Line-oriented, easily parsed format.** At its simplest, and in practice the form used most: parse with `switch` statements, or regular expressions in a scripting language. Design it so adding a new command is simple.
-- **A more complex language with a formal syntax.** Define the syntax first using a notation such as BNF. Once you have the grammar specified, it is normally trivial to convert it into the input syntax for a parser generator.
-- **Extend an existing language.** Integrate application-level functionality with an embedded scripting language so you can write in the domain's vocabulary.
+- [ ] The choice is deliberate: keep-the-skeleton (tracer) or throw-away-to-learn (prototype).
+- [ ] Everyone who will see the code knows a prototype is disposable and cannot be completed.
+- [ ] The tracer bullet runs end to end on real, trivial implementations before any feature deepens.
+- [ ] Every module's access path to the data it needs is checked, not assumed.
+- [ ] A user sentence that repeats verbatim is a candidate for a mini-language.
+- [ ] If the language generates artifacts rather than being read by the app, generation runs in the build.
 
-### Data languages and imperative languages
+## Output
 
-**Data languages** produce some form of data structure used by an application — often configuration information. A sendmail config file is a data language; so is a resource file describing menus, widgets and dialogs. Both are compiled or read to generate a data structure.
+State which of the three you recommend, in one line, and what it settles: the integration
+path, the named risk, or the vocabulary. For a prototype, list **the questions it must answer**
+and everything that gets thrown away. For a tracer bullet, name the end-to-end path the first
+shot traverses. For a domain language, give three lines of sample syntax and one requirement
+that becomes an edit rather than a recompile. If the answer is "none of these", say what
+uncertainty you would settle instead.
 
-**Imperative languages** go a step further: the language is actually executed, and so can contain statements, control constructs and the like. Use your own imperative language to ease program maintenance — for example, scripting a legacy screen-scraping interaction so that when the mainframe application changes and fields move, the maintainer updates a high-level description rather than grovelling around in low-level code.
-
-### Stand-alone and embedded languages
-
-A mini-language doesn't have to be used directly by the application to be useful. Many times you use a specification language to create artifacts — including metadata — that are compiled, read in, or otherwise used by the program itself. Invent one common language to express a database schema, then generate all the forms you need from it: SQL, application types, web pages, and others. The application never uses the specification directly; it relies on the output produced from it.
-
-It is also common to embed high-level imperative languages directly into your application so that they execute when your code runs. You can change your application's behaviour by changing the scripts it reads, all without compiling.
-
-### Easy development or easy maintenance?
-
-Since it takes extra effort to implement, why choose a more complex grammar? The trade-off is **extendibility and maintenance**. Code for parsing a "real" language may be harder to write, but it will be much easier for people to understand and to extend in the future. Languages that are too simple may be easy to parse but can be cryptic.
-
-Given that most applications exceed their expected lifetimes, you are probably better off biting the bullet and adopting the more complex and readable language up front. The initial effort will be repaid many times in reduced support and maintenance costs.
+Read `references/prototypes.md` when the prototype's scope or audience is contested, and
+`references/domain-languages.md` when you are choosing a grammar or deciding whether the
+language is read by the app or generates it.
 
 ## References
 
-- `references/tracer-bullets.md` — tracer code: when, how, what it must contain, and what to do when it misses.
-- `references/prototypes.md` — prototyping: what to prototype, what to ignore, architecture prototypes, and how not to use them.
-- `references/domain-languages.md` — mini-languages: implementing them, data vs imperative, stand-alone vs embedded, and the maintainability trade-off.
+- `references/tracer-bullets.md` — Tip 15 in depth: the machine-gun analogy, the procedure, the five advantages, what to do when the shots miss.
+- `references/prototypes.md` — Tip 16: targets, ignorable details, architectural prototypes, the expectations you must set.
+- `references/domain-languages.md` — Tip 17: worked mini-language, implementation routes, data vs imperative, stand-alone vs embedded, the maintenance trade-off.

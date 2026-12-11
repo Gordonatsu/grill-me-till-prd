@@ -8,223 +8,127 @@ disable-model-invocation: true
 
 ## 1. English is just another programming language
 
-**Treat English as Just Another Programming Language** (Tip 67).
-
-There are two kinds of documentation: **internal** (source code comments,
-design and test documents) and **external** (anything shipped or published —
-user manuals). Regardless of audience or writer, all documentation is a
-mirror of the code. If there's a discrepancy, **the code is what matters** —
-for better or worse.
-
-Apply every pragmatic principle to documentation that you apply to code: DRY,
-orthogonality, model-view, automation.
+**Tip 67.** Two kinds of documentation: **internal** (source comments, design and test
+documents) and **external** (anything shipped or published). Whatever the audience, docs are a
+mirror of the code, and where they disagree **the code is what matters** — for better or worse.
+Apply every pragmatic principle to docs that you apply to code: DRY, orthogonality, model-view,
+automation.
 
 ## 2. Build documentation in, don't bolt it on
 
-**Build Documentation In, Don't Bolt It On** (Tip 68). Documentation and code
-are different views of the same underlying model, but the view is all that
-should be different. Don't let documentation become a second-class citizen,
-banished from the main project workflow.
+**Tip 68.** Docs and code are different *views* of one underlying model; the view is all that
+should differ. Never let documentation become a second-class citizen banished from the main
+workflow.
 
-### Comments: the rules that survive review
+### Comments
 
-- Code should have comments, but **too many comments can be just as bad as
-  too few**.
-- In general, comments should discuss **why** something is done, its purpose
-  and its goal. The code already shows *how* it is done, so commenting on
-  that is redundant — and a violation of DRY.
-- Use comments to document the elusive bits that can't be documented
-  anywhere else: **engineering trade-offs, why decisions were made, what
-  other alternatives were discarded**.
-- What the authors want to see: a simple module-level header comment,
-  comments for significant data and type declarations, and a brief per-class
-  and per-method header describing how the function is used and anything it
-  does that is not obvious.
-- Name variables meaningfully. `foo` is meaningless, as is `doit`, `manager`
-  or `stuff`. Hungarian notation is utterly inappropriate in object-oriented
-  systems. Spell out `connectionPool`, not `cp` — you will read the code
-  hundreds of times and write it a few times.
-- Misleading names are worse than meaningless ones. "The routine called
-  `getData` really writes data to disk" is the **Stroop Effect** in your
-  codebase: names are deeply meaningful to your brain, and misleading names
-  add chaos.
-- Document parameters only where it is really necessary.
-- **Put the author's name in the file** — not who edited it last, the
-  *owner*. Attaching responsibility and accountability to source code does
-  wonders in keeping people honest.
-- Get your editor to insert copyright notices and legal boilerplate
-  automatically.
+- Comments belong, but **too many is as bad as too few**.
+- Say **why** — purpose and goal. The code already shows *how*; restating it is redundant and a
+  DRY violation.
+- Use them for what cannot live elsewhere: **engineering trade-offs, why the decision was made,
+  which alternatives were discarded**.
+- Target shape: a module-level header, comments on significant data and type declarations, and a
+  brief per-class/per-method note on usage and anything non-obvious. Document parameters only
+  when genuinely necessary.
+- **Names carry meaning to the brain**, so misleading names are worse than meaningless ones —
+  `getData` that writes to disk is the Stroop Effect in your codebase. `foo`, `doit`, `manager`
+  and `stuff` say nothing; Hungarian notation is wrong in OO. Spell `connectionPool`, not `cp`:
+  you read it hundreds of times and write it a few.
+- **Put the author's name in the file** — the owner, not the last editor. Accountability attached
+  to source keeps people honest. Let the editor insert copyright and legal boilerplate.
 
-**What must never appear in source comments** — each is machine-derivable and
-therefore guaranteed to rot:
+**Never hand-comment what a machine can derive** — it is guaranteed to rot: the list of functions
+a file exports (use an analyser), revision history (that is what source control is for), the list
+of files this one uses (tools do it more accurately), and the file's own name — if it must appear,
+generate it, or a rename silently leaves a lie in the header.
 
-- A list of the functions exported by the file. Use a source analyser.
-- Revision history. That is what source code control is for.
-- A list of other files this file uses. Automatic tools determine it more
-  accurately.
-- The name of the file. If it must appear, don't maintain it by hand — if you
-  move or rename the file, you don't want to have to remember to edit the
-  header.
+### One model, many views
 
-Full detail and the worked Javadoc example: `references/comments-in-code.md`.
+The canonical DRY violation: a specification lists table columns, separate SQL creates the table,
+a record structure holds a row. Same fact three times; change one and two go stale.
 
-### Executable documents: one model, many views
+1. Choose the **authoritative source** — the spec, a schema tool, or a third thing. That is the model.
+2. **Export** it as each view: schema, record structure, forms.
+3. Store the document as **plain text with markup** so tooling can extract and reformat.
+4. Now the only way to change the schema is to change the document, so spec, schema and code
+   cannot disagree, and the work per change is one edit.
 
-The canonical case: a specification lists the columns of a database table; a
-separate set of SQL commands creates the table; a language record structure
-holds a row. The same information is repeated three times, and change any one
-and the other two are immediately out of date. A clear DRY violation.
+If the document is not plain text: write macros that export the tagged sections (or export to
+plain text and convert), or make the document subordinate and generate it from another
+representation — but then that content must be imported **every time the document prints**, not
+once when it is authored.
 
-**Procedure.**
-
-1. Choose the **authoritative source of information** — the specification, a
-   schema tool, or a third source altogether. That is your model.
-2. Find a way to **export** the information it contains as different views: a
-   database schema, a high-level language record.
-3. Store the document as **plain text with markup commands**, so tooling can
-   extract and reformat automatically.
-4. The only way to change the schema is now to change the document. You are
-   guaranteeing that specification, schema and code all agree, minimising the
-   work per change, and updating the views automatically.
-
-**If the document is not plain text**, you have two options: write macros in
-the word processor to export tagged sections into the alternative forms you
-need (or export the section to plain text and convert from there); or make
-the document subordinate — use another representation as authoritative and
-write a tool that exports it into a form the document imports. Be careful:
-that information must be imported **every time the document is printed**,
-not just once when the document is created.
-
-### Technical writers are not a wall to throw material over
-
-Programmers throwing material over the wall to technical writers and letting
-them fend for themselves is a mistake. Just because programmers aren't
-writing these documents doesn't mean you can forsake pragmatic principles.
-Writers should embrace the same basic principles — especially DRY,
-orthogonality, the model-view concept, and the use of automation and
-scripting.
+Technical writers are not a wall to throw material over. Programmers do not get to forsake
+pragmatic principles just because someone else types the document; writers should use DRY,
+orthogonality, model-view and scripting too.
 
 ### Print it or weave it
 
-Published paper documentation becomes out of date as soon as it is printed.
-Documentation of any form is just a snapshot.
-
-- Produce all documentation in a form that can be **published online, with
-  hyperlinks**. It is easier to keep that view up to date than to track down
-  every paper copy, burn it, and reprint and redistribute.
-- Put a **date stamp or version number on each page**, so the reader can tell
-  what is up to date, what changed recently, and what hasn't.
-- Presenting the same documentation in several formats by cut-and-paste
-  creates a number of new independent documents from the original. **A
-  document's presentation should be independent of its content.** Use markup
-  and style sheets: one `<H1>Chapter Title</H1>` can generate a new chapter
-  in the report version and title a new slide in the slide show.
-- For large-scale projects, use a rich markup scheme that carefully
-  identifies every component of a document, so translation to any other
-  publishable form is easy and automatic. Keep that source **under source
-  control and built along with the nightly build**.
-
-Full detail: `references/executable-documents.md`.
+Any documentation is a snapshot, and paper goes stale the moment it is printed. Publish online
+with hyperlinks rather than hunting down paper copies to burn and reprint; **date stamp or version
+every page** so readers can tell what is current; never produce multiple formats by cut-and-paste,
+because that manufactures independent documents — **presentation must be independent of content**,
+so one `<H1>Chapter Title</H1>` becomes a report chapter and a slide title. On large projects use
+rich markup identifying every component, keep the source **under source control, and build it with
+the nightly build**.
 
 ## 3. Gently exceed your users' expectations
 
-**Gently Exceed Your Users' Expectations** (Tip 69).
+**Tip 69.** Implementing the spec exactly is success in an abstract sense, and abstract bills
+cannot be spent. Real success is measured against **users' expectations**: below them you failed
+no matter how good the deliverable; too far above them you also failed.
 
-In an abstract sense, an application is successful if it correctly implements
-its specifications. Unfortunately, this pays only abstract bills. In reality,
-the success of a project is measured by how well it meets the **expectations
-of its users**. A project that falls below their expectations is deemed a
-failure, no matter how good the deliverable is in absolute terms. Go too far,
-though, and you'll be a failure too.
+Users arrive with a vision that may be incomplete, inconsistent or impossible — and it is theirs,
+emotionally invested like the child at Christmas. You cannot ignore it. Find the places where
+expectations cannot be met or are too conservative and **say so**; keep their model of what you will
+deliver accurate **throughout**; never lose sight of the business problem. "Managing expectations" —
+controlling what users are allowed to hope for — is elitist; your role is a common understanding of
+the process, the deliverable, and the expectations they have not yet verbalised. Tracer bullets and
+prototypes are the two techniques that do this, because both give the user something to see and let
+both sides practise talking.
 
-### Communicate expectations continuously
-
-Users arrive with a vision that may be incomplete, inconsistent or technically
-impossible — but it is theirs, and like the child at Christmas they have
-emotion invested in it. You cannot just ignore it.
-
-- As your understanding develops, find the areas where their expectations
-  cannot be met, or where they are too conservative. **Communicate this.**
-- Work with your users so their understanding of what you'll deliver is
-  accurate, and do it **throughout** the development process.
-- Never lose sight of the business problems your application is intended to
-  solve.
-- Some consultants call this "managing expectations" — actively controlling
-  what users should hope to get. That is a somewhat elitist position. Your
-  role is not to control the hopes of your users; it is to work with them to
-  a common understanding of the development process and the final deliverable,
-  along with those expectations they have not yet verbalised.
-- **Tracer Bullets** and **Prototypes and Post-it Notes** are the most
-  important facilitating techniques. Both let the team construct something the
-  user can see; both communicate your understanding of their requirements;
-  both let you and your users practise communicating with each other.
-
-### The extra mile — surprise them, don't scare them
-
-If you work closely with your users, there will be few surprises at delivery.
-**This is a bad thing.** Try to surprise your users. Not scare them — delight
-them.
-
-Give them that little bit more than they were expecting. The extra effort to
-add some user-oriented feature pays for itself time and time again in
-goodwill.
-
-Listen to your users as the project progresses for clues about what would
-really delight them. Things you can add relatively easily that look good to
-the average user:
-
-- Balloon or tooltip help
-- Keyboard shortcuts
-- A quick reference guide supplementing the user's manual
-- Colorization
-- Log file analyzers
-- Automated installation
-- Tools for checking the integrity of the system
-- The ability to run multiple versions of the system for training
-- A splash screen customized for their organization
-
-All are relatively superficial and don't overburden the system with feature
-bloat. But each tells your users that the development team cared about
-producing a great system, one intended for real use. **Just remember not to
-break the system adding these new features.**
+Few surprises at delivery is a bad thing. **Delight them, don't scare them.** The extra mile is
+cheap if you listen for clues while the project runs, and superficial enough not to be feature
+bloat: tooltip help, keyboard shortcuts, a quick-reference guide, colourisation, a log-file
+analyzer, automated installation, integrity-checking tools, multiple parallel versions for
+training, a splash screen branded for their organisation. Each says the team cared enough to build
+something for real use — **just do not break the system adding it.**
 
 ## 4. Sign your work
 
-**Sign Your Work** (Tip 70). Craftsmen of an earlier age were proud to sign
-their work. You should be, too.
+**Tip 70.** Craftsmen signed their work; so should you — *"I wrote this, and I stand behind it."*
+Your name should come to mean solid, tested, documented code. The pitfall is territoriality:
+ownership can produce insular fiefdoms, refusal to touch shared foundations, and prejudice in favour
+of your own code. Defuse it with the Golden Rule — do not jealously defend your code against
+interlopers, and respect other people's. The opposite failure is worse: **anonymity breeds
+sloppiness, sloth and bad code**, because being a cog lets you produce excuses in status reports
+instead of code. Code must be owned, but not necessarily by one person; communal ownership works
+only with additional practices (pair programming) guarding against exactly that anonymity.
 
-> "I wrote this, and I stand behind my work."
+## Checklist
 
-Your signature should come to be recognized as an indicator of quality. People
-should see your name on a piece of code and expect it to be solid, well
-written, tested, and documented. A really professional job.
+- [ ] Docs are generated in the build, not maintained beside it.
+- [ ] No comment restates code, lists exports, or carries a revision history.
+- [ ] Every name is truthful; `getData` does not write.
+- [ ] One authoritative source per fact, with views exported from it.
+- [ ] Every doc page carries a date or version stamp.
+- [ ] Users could not be surprised by anything in the deliverable — except the delight items.
+- [ ] Each shipped file names an owner, and shared foundations have one too.
 
-**The pitfalls, and the rules that defuse them:**
+## Output
 
-- Code ownership can cause cooperation problems. People may become
-  territorial, or unwilling to work on common foundation elements. The
-  project ends up as a bunch of insular little fiefdoms, and you become
-  prejudiced in favour of your code and against your coworkers.
-- Don't jealously defend your code against interlopers; treat other people's
-  code with respect. **The Golden Rule and a foundation of mutual respect
-  among developers are critical to make this tip work.**
-- **Anonymity, especially on large projects, is a breeding ground for
-  sloppiness, mistakes, sloth and bad code.** It becomes too easy to see
-  yourself as just a cog in the wheel, producing lame excuses in endless
-  status reports instead of good code.
-- Code must be owned, but it doesn't have to be owned by an individual.
-  **Communal ownership** of code is viable — but it requires additional
-  practices, such as pair programming, to guard against the dangers of
-  anonymity.
+For docs review: name each duplicated fact and its authoritative home, each comment that restates
+code, each hand-maintained list, and each doc that is not generated by the build — with file and
+line. For a release: list what the user expects, what they will get, where the two diverge, and the
+one delight item that is cheap and does not risk the system. Verdict per artefact: **mirror**,
+**drifting** or **forked**. Read `references/comments-in-code.md` for the full comment and naming
+rules with the worked Javadoc example, `references/executable-documents.md` when standing up the
+generate-from-one-source pipeline or choosing a markup language, and
+`references/expectations-and-signing.md` when the expectation conversation with a sponsor needs
+scripting.
 
 ## References
 
-- `references/comments-in-code.md` — Tips 67 and 68: internal vs external
-  documentation, the comment rules, naming and the Stroop Effect, the
-  never-comment-this list, ownership and boilerplate, with source citations.
-- `references/executable-documents.md` — the authoritative-source procedure,
-  the word-processor options, technical writers, print-it-or-weave-it and
-  markup languages.
-- `references/expectations-and-signing.md` — Tip 69 in depth (communicating
-  expectations, the delight list) and Tip 70 (ownership, territoriality,
-  anonymity, communal ownership).
+- `references/comments-in-code.md` — Tips 67–68: internal vs external docs, the comment rules, naming and the Stroop Effect, the never-comment list, ownership and boilerplate.
+- `references/executable-documents.md` — the authoritative-source procedure, word-processor options, technical writers, print-it-or-weave-it, markup languages.
+- `references/expectations-and-signing.md` — Tip 69 (communicating expectations, the delight list) and Tip 70 (ownership, territoriality, anonymity, communal ownership).

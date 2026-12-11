@@ -6,170 +6,122 @@ disable-model-invocation: true
 
 # Pragmatic Teams
 
-The advantages of being a pragmatic individual are multiplied manyfold if the
-individual is working on a pragmatic team. Recast the individual techniques
-for the group.
+A pragmatic individual on a non-pragmatic team loses. Recast the individual techniques for the group
+and the advantages multiply.
 
 ## 1. Organise around functionality, not job functions
 
-**Organize Around Functionality, Not Job Functions** (Tip 60).
+**Tip 60.** Divide people into small teams, each responsible for one functional aspect of the system,
+and let each team self-organise around individual strengths. Functionality does **not** mean end-user
+use cases only: the database access layer counts, and so does the help subsystem. Use the same criteria
+as modularising code — cohesive, largely self-contained.
 
-Divide your people into small teams, each responsible for a particular
-functional aspect of the final system. Let the teams organise themselves
-internally, building on individual strengths as they can. Each team has
-responsibilities to others in the project, as defined by their agreed-upon
-commitments.
+The payoff is the same as decoupling code: contracts, decoupling and orthogonality applied to people
+isolate the team from change. A sudden database-vendor switch should hit only the database team; an
+off-the-shelf calendar tool should hit only the calendar group. Fewer interactions between individuals'
+work means reduced time scales, higher quality, fewer defects — and each team, knowing it alone owns a
+function, feels more ownership of the output.
 
-- Functionality here does **not** necessarily mean end-user use cases. The
-  database access layer counts, as does the help subsystem.
-- Apply the same criteria you use to modularise code: cohesive, largely
-  self-contained teams.
-- **Warning sign that the organisation is wrong:** two sub-teams working on
-  the same program module or class.
+- **Warning sign the organisation is wrong:** two sub-teams working on the same module or class.
+- **What it demands:** responsible developers plus strong project management. A pool of autonomous teams
+  loosed without leadership is a recipe for disaster. The project needs at least **two heads** — one
+  technical, one administrative; see `references/organising-around-functionality.md` for what each owns.
+- **Anti-pattern — the waterfall hierarchy:** analysts, architects, designers, programmers, testers,
+  documenters, with seniority ranked by proximity to the user. Analysis, design, coding and testing cannot
+  happen in isolation; they are different views of one problem. Programmers three levels from the users
+  cannot make informed decisions.
 
-**Why it helps.** Organise resources the way you organise code — contracts,
-decoupling, orthogonality — and you isolate the team as a whole from the
-effects of change. If the user suddenly decides to change database vendors,
-only the database team should be affected. If marketing decides to use an
-off-the-shelf tool for the calendar function, the calendar group takes a hit.
-Properly executed, this dramatically reduces the number of interactions
-between individuals' work: reducing time scales, increasing quality, cutting
-the number of defects. Each team knows that they alone are responsible for a
-particular function, so they feel more ownership of their output.
+## 2. No broken windows, as a team
 
-**What it demands.** Responsible developers and strong project management.
-Creating a pool of autonomous teams and letting them loose without
-leadership is a recipe for disaster. The project needs at least **two
-heads** — one technical, the other administrative. See
-`references/organising-around-functionality.md` for what each head owns.
-
-**Anti-pattern: the waterfall hierarchy.** Business analysts, architects,
-designers, programmers, testers, documenters — with an implicit hierarchy in
-which the closer to the user you are allowed, the more senior you are. It is
-a mistake to think that analysis, design, coding and testing can happen in
-isolation. They can't: they are different views of the same problem.
-Programmers two or three levels removed from the actual users of their code
-are unlikely to be aware of the context in which their work is used, and
-cannot make informed decisions.
-
-## 2. No broken windows — as a team
-
-Quality is a team issue. The most diligent developer placed on a team that
-just doesn't care will find it difficult to maintain the enthusiasm needed to
-fix niggling problems — and worse if the team actively discourages spending
-time on these fixes.
-
-Teams as a whole should not tolerate broken windows: those small
-imperfections that no one fixes. The team must take responsibility for the
-quality of the product, supporting developers who understand the no-broken-
-windows philosophy and encouraging those who haven't yet discovered it.
-
-**Anti-pattern: the quality officer.** Some team methodologies appoint
-someone to whom the team delegates responsibility for the quality of the
-deliverable. This is clearly ridiculous. Quality can come only from the
-individual contributions of all team members.
+Quality is a team issue. The most diligent developer on a team that does not care will struggle to keep
+fixing niggling problems — and fails outright if the team discourages the time. The team as a whole
+refuses broken windows, supports the members who get it, and draws in those who do not. **Anti-pattern:
+the quality officer** — delegating deliverable quality to one person is ridiculous, since quality comes
+only from every individual contribution.
 
 ## 3. Do not be the boiled frog
 
-The same thing happens to teams, and more easily. People assume that someone
-else is handling an issue, or that the team leader must have OK'd a change
-that your user is requesting. Even the best-intentioned teams can be oblivious
-to significant changes in their projects.
+It happens to teams more easily: everyone assumes someone else handles the issue, or that the leader must
+have approved the change the user just requested. Even good teams go oblivious to significant drift. So:
 
-**Fight this.**
-
-1. Make sure everyone actively monitors the environment for changes.
-2. Appoint a **chief water tester**. Have this person check constantly for
-   increased scope, decreased time scales, additional features, new
-   environments — anything that wasn't in the original agreement.
+1. Everyone actively monitors the environment for change.
+2. Appoint a **chief water tester** to watch constantly for increased scope, shrinking schedules, added
+   features, new environments — anything outside the original agreement.
 3. Keep metrics on new requirements.
-4. The team needn't reject changes out of hand. You simply need to be aware
-   that they're happening. Otherwise, it'll be you in the hot water.
+4. Do not reject changes out of hand — just be aware they are happening, or you will be the one in hot water.
 
-## 4. Communicate — the team has a presence too
+## 4. The team has a presence too
 
-Developers in a team must talk to each other, but it is easy to forget that
-the team itself has a presence within the organization. The team as an entity
-needs to communicate clearly with the rest of the world.
+Developers must talk to each other, but the team also exists as an entity inside the organisation.
 
 | Worst teams | Great teams |
 |---|---|
-| Appear sullen and reticent | Have a distinct personality |
-| Meetings with no structure, where no one wants to talk | People look forward to meetings: a well-prepared performance that makes everyone feel good |
-| Documents are a mess — no two look the same, each uses different terminology | Documentation is crisp, accurate and consistent |
-| — | The team speaks with one voice. They may even have a sense of humor. |
+| Sullen, reticent | Have a distinct personality |
+| Structureless meetings nobody wants to attend | Meetings people look forward to: a well-prepared performance that makes everyone feel good |
+| Documents a mess, no two alike, different terminology each | Documentation crisp, accurate, consistent |
+| Many competing voices | **One voice** externally — and possibly a sense of humour |
 
-**The team speaks with one voice externally.** Internally, encourage lively,
-robust debate — good developers tend to be passionate about their work.
+Externally one voice; internally encourage lively, robust debate, because good developers are passionate.
 
-**Brand your project.** A simple marketing trick that helps teams communicate
-as one:
-
-1. When you start a project, come up with a name for it — ideally something
-   off-the-wall. (The authors named projects after killer parrots that prey
-   on sheep, optical illusions, and mythical cities.)
-2. Spend 30 minutes coming up with a zany logo, and use it on your memos and
-   reports.
-3. Use your team's name liberally when talking with people.
-
-It sounds silly, but it gives your team an identity to build on, and the world
-something memorable to associate with your work.
+**Brand the project**, cheaply: name it (off-the-wall is fine — the authors used killer parrots that eat
+sheep, optical illusions and mythical cities), spend 30 minutes on a zany logo, put it on memos and
+reports, and use the name liberally when talking to anyone. It sounds silly; it gives the team an identity
+and the organisation something memorable to attach to your work.
 
 ## 5. Don't repeat yourself — across people
 
-Duplicated work between team members leads to wasted effort and can result in
-a maintenance nightmare. Good communication helps, but sometimes something
-extra is needed.
+Duplicated work between members wastes effort and produces a maintenance nightmare. Communication helps;
+sometimes you need structure on top:
 
-- **Project librarian.** Appoint a member responsible for coordinating
-  documentation and code repositories. Other team members use this person as
-  the first port of call when looking for something. A good librarian will
-  also spot impending duplication by reading the material they're handling.
-- **Focal points.** When the project is too big for one librarian (or no one
-  wants the role), appoint people as focal points for various functional
-  aspects. If people want to talk over date handling, they should know to
-  talk with Mary. If there's a database schema issue, see Fred.
-- Use groupware and searchable archives for communicating and storing
-  questions and answers — the point is that the answer stays findable after
-  the conversation.
+- **Project librarian** — owns coordination of documentation and code repositories, is the first port of
+  call when someone is looking for something, and spots impending duplication by reading what passes
+  through their hands.
+- **Focal points** — when the project outgrows one librarian, or nobody wants the job, name people per
+  functional area: date handling goes to Mary, schema questions to Fred.
+- **Shared, searchable archives** — groupware for questions and answers, so the answer outlives the
+  conversation.
 
 ## 6. Automate everything the team does
 
-A great way to ensure both consistency and accuracy is to automate everything
-the team does. Why lay code out manually when your editor can do it
-automatically as you type? Why complete test forms when the overnight build
-can run tests automatically?
-
-**Appoint one or more tool builders** to construct and deploy the tools that
-automate the project drudgery — build scripts, shell scripts, editor
-templates, utility programs. To ensure that things get automated, someone has
-to own it.
+Automation buys consistency and accuracy: do not lay out code by hand when the editor can do it while you
+type, and do not complete test forms when the overnight build can run them. **Appoint one or more tool
+builders** for the drudgery — build scripts, shell scripts, editor templates, utilities. Things only get
+automated if someone owns them.
 
 ## 7. Know when to stop adding paint
 
-Teams are made up of individuals.
+Teams are people. Give each member the ability to shine their own way, give them just enough structure to
+support them and deliver against requirements — then resist the painter's temptation to add more paint.
 
-1. Give each member the ability to shine in his or her own way.
-2. Give them just enough structure to support them and to ensure that the
-   project delivers against its requirements.
-3. Then, like the painter, resist the temptation to add more paint.
+## Team algebra
 
-## Team Algebra — sanity-check your staffing assumptions
+The school version: if 4 workers dig a ditch in 6 hours, how long do 8 take? The real question: **if 4
+programmers take 6 months, how long do 8 take** — and in how many scenarios does the time actually drop?
+If you cannot answer that for your project, the team you are forming is a hope, not a plan.
 
-In school: "If it takes 4 workers 6 hours to dig a ditch, how long would it
-take 8 workers?" In real life, ask: **if it takes 4 programmers 6 months to
-develop an application, how long would it take 8 programmers?** In how many
-scenarios is the time actually reduced?
+## Checklist
 
-If you cannot answer that for your project, you do not yet know whether the
-team you are forming is a plan or a hope.
+- [ ] No module or class has two owners; every functional area has exactly one team.
+- [ ] Both heads exist — technical and administrative — and their remit is written down.
+- [ ] Quality is undistributed: no single quality officer.
+- [ ] A named chief water tester is watching scope, schedule and environment.
+- [ ] One external voice; documents share terminology and format.
+- [ ] A librarian or focal-point map exists and people know it.
+- [ ] Build, test and layout are automated, with a named tool builder.
+- [ ] Staffing math is answered, not assumed.
+
+## Output
+
+Diagnose by symptom: **duplication** (two sub-teams on one module → split by function, not by layer),
+**silence** (no internal debate, one voice externally too → meetings and terminology), **drift** (scope
+growing unnoticed → water tester plus requirement metrics), **rot** (broken windows tolerated → remove the
+quality officer), **guesswork** (staffing claims you cannot defend → run team algebra). State which
+mechanism you are adding and which existing role it lands on — never add a role without naming the person
+it displaces. Read `references/organising-around-functionality.md` for team shape, extra roles on large
+projects and the chief-programmer lineage, and `references/team-hygiene.md` for the communication, branding,
+librarian and automation detail.
 
 ## References
 
-- `references/organising-around-functionality.md` — Tip 60 in depth: what
-  counts as functionality, the warning signs, the two heads, the extra roles
-  larger projects need, and the chief-programmer lineage.
-- `references/team-hygiene.md` — broken windows, the chief water tester,
-  team communication and branding, the librarian and focal points,
-  automation ownership, and knowing when to stop adding paint, with source
-  citations.
+- `references/organising-around-functionality.md` — Tip 60 in depth: what counts as functionality, warning signs, the two heads, extra roles, the chief-programmer lineage.
+- `references/team-hygiene.md` — broken windows, the chief water tester, team presence and branding, librarian and focal points, automation ownership, knowing when to stop.

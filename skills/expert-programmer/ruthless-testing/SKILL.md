@@ -6,113 +6,135 @@ disable-model-invocation: true
 
 # Ruthless Testing
 
-Most developers hate testing. They tend to test gently, subconsciously knowing where the code will break and avoiding the weak spots. Pragmatic Programmers are different. We are driven to find our bugs now, so we don't have to endure the shame of others finding our bugs later.
+Most developers test gently, subconsciously avoiding the code they know will break. The
+counter impulse is the whole point: find your bugs now rather than endure the shame of others
+finding them later. Testing is like fishing with a net — fine small nets (unit tests) catch
+minnows, big coarse nets (integration tests) catch killer sharks, and fish escape, so patch every
+hole you find.
 
-Finding bugs is like fishing with a net. Fine, small nets (unit tests) catch the minnows; big, coarse nets (integration tests) catch the killer sharks. Fish sometimes escape, so patch every hole you find.
+## 1. Design to test (Tip 48)
 
-## 1. Design to test
+When you design a module or routine, design its contract *and* the code that tests that contract.
+Building tests before the implementation makes you consider boundary conditions that would not
+otherwise occur to you, lets you try the interface before committing to it, and is the cheapest fix
+there is — there is no better way to repair an error than never creating it.
 
-**Design to Test** (Tip 48). When you design a module, or even a single routine, design both its contract and the code to test that contract. By designing code to pass a test and fulfil its contract, you will consider boundary conditions and other issues that would not occur to you otherwise. There is no better way to fix errors than by avoiding them in the first place. By building the tests before you implement the code, you get to try out the interface before you commit to it.
+- Write the test first, or at the same time. Never after.
+- Build testability in from the start, as hardware engineers do with Built-in Self Test and Test
+  Access Mechanisms: chips get tested in the field, not only at the factory.
+- Decouple application logic from the GUI so the logic is testable with no UI present.
 
-- Write the test first, or at the same time as the code. Not after.
-- Build testability in from the very beginning, as hardware engineers do with Built-in Self Test (BIST) and Test Access Mechanisms (TAM). Chips are tested in the field, not just at the factory.
-- Decouple application logic from the GUI so the logic can be tested without a UI present.
+## 2. Unit test against contract, bottom up
 
-## 2. Test against contract, bottom up
-
-Unit testing is testing against contract. It tells you two things: whether the code meets the contract, and whether the contract means what you think it means.
-
-Derive test cases directly from the contract:
+Unit testing is testing against contract, and it tells you two things: whether the code meets the
+contract, and whether the contract means what you think it means.
 
 | Contract clause | Test |
 |---|---|
-| `require` | Feed a value that violates it and assert it is rejected. |
-| Boundary of a `require` | Feed the exact boundary value and assert it is accepted. |
-| `ensure` | Feed values across the valid range and assert the postcondition holds. |
+| `require` | Feed a violating value; assert rejection. |
+| Boundary of a `require` | Feed the exact boundary; assert acceptance. |
+| `ensure` | Sweep the valid range; assert the postcondition. |
 
-Test subcomponents first, then the module that uses them. If module A uses a `LinkedList` and a `Sort`, test in order: `LinkedList`'s contract in full, `Sort`'s contract in full, then A's contract — which relies on the others but does not directly expose them. If the subcomponents pass and A fails, the fault is in A or in A's use of a subcomponent. That is how you avoid the time bomb: something that sits around unnoticed and blows up at an awkward moment later in the project.
+Test subcomponents first, then the module using them: module A over a `LinkedList` and a `Sort`
+means `LinkedList` in full, `Sort` in full, then A — whose contract relies on them without exposing
+them. If the parts pass and A fails, the fault is A or A's *use* of a part. That is how you defuse
+the time bomb that sits unnoticed until an awkward moment late in the project.
 
-**Keep unit tests where they can be found.** If it isn't easy to find, it won't be used. Embed the test in the module for small projects; move it into a subdirectory for larger ones. Accessible test code gives future developers two resources: examples of how to use all the functionality of your module, and a means to build regression tests to validate future changes.
+**Keep tests where they can be found** — if it isn't easy, it won't be used. Embed in the module for
+small projects, move to a subdirectory for large ones. Accessible tests give the next developer both
+a usage example for every feature and the raw material for regression tests.
 
-## 3. Use a test harness
+## 3. Use a harness, not hand-rolled scaffolding
 
-Do not hand-roll per-test scaffolding. A harness should provide:
+A harness supplies: standard setup and cleanup, selection of individual or all tests, analysis of
+output for expected or unexpected results, and a standardised failure report. Tests must be
+**composable** to any depth, so the same tooling covers one subcomponent or the whole system. Use an
+existing xUnit-family framework before writing your own, and make it honour DRY — discover tests by
+convention rather than maintaining a list. At the end of a debugging session, promote the throwaway
+test into the suite: if the code broke once, it will break again.
 
-- A standard way to specify setup and cleanup
-- A method for selecting individual tests or all available tests
-- A means of analysing output for expected (or unexpected) results
-- A standardised form of failure reporting
+## 4. The six things to test
 
-Tests must be **composable** — a test can be composed of subtests of subcomponents to any depth, so you can test a selected part of the system or the whole system with the same tools. Use an existing xUnit-family framework before writing your own; the harness should also honour DRY (discover tests by convention rather than maintaining a list).
+| Kind | Question it answers | Trap |
+|---|---|---|
+| **Unit** | Does each module honour its contract in isolation? | Proceeding before every module passes its own |
+| **Integration** | Do the major subsystems play well together? | Weak contracts turn this into the largest single source of bugs |
+| **Validation / verification** | Does it meet the functional requirements? | A bug-free system answering the wrong question |
+| **Resource exhaustion and recovery** | Memory, disk, CPU, wall-clock, bandwidth, palette, resolution | Failing in the user's face instead of saving state |
+| **Performance** | Expected users, connections, transactions — and scalability | Never checking the limits you assume you will not hit |
+| **Usability** | Real users, real environment, real misunderstandings | Treating it as cosmetic; failure to meet usability criteria is as much a bug as dividing by zero |
 
-**Formalise ad hoc tests.** At the end of a debugging session, take the throwaway test you wrote and add it to the suite. If the code broke once, it is likely to break again.
-
-## 4. Cover the six things to test
-
-1. **Unit testing** — each module in isolation, against its contract. The foundation of everything else; all modules must pass their own unit tests before you proceed.
-2. **Integration testing** — that the major subsystems work and play well with each other. Really just unit testing extended to how entire subsystems honour their contracts. Without good contracts and good tests, integration becomes a fertile breeding ground for bugs — often the single largest source of bugs in the system.
-3. **Validation and verification** — does it meet the functional requirements? A bug-free system that answers the wrong question isn't very useful. Be conscious of end-user access patterns and how they differ from developer test data.
-4. **Resource exhaustion, errors, and recovery** — memory, disk space, CPU bandwidth, wall-clock time, disk bandwidth, network bandwidth, colour palette, video resolution. Test the limits you do not normally check. Not all failures are recoverable; when memory is exhausted your options are limited. Ask: when the system fails, will it fail gracefully, save state, and prevent loss of work — or crash in the user's face?
-5. **Performance testing** — stress testing, load testing. Does it meet the performance requirements under real-world conditions: expected users, connections, transactions per second? Is it scalable? Some applications need specialised hardware or software to simulate load realistically.
-6. **Usability testing** — performed with real users, under real environmental conditions. Look at usability in terms of human factors; were there misunderstandings during requirements analysis? Does the software fit the user like an extension of the hand? Do it as early as you can, while there is still time to make corrections. For larger projects, bring in human factors specialists. **Failure to meet usability criteria is just as big a bug as dividing by zero.**
+Not every failure is recoverable — with memory exhausted your options are few. For larger projects
+bring in human factors specialists, and run usability tests as early as corrections are still possible.
 
 ## 5. Test how, not just what
 
-- **Regression testing** — compare current output with previous or known values, so bugs fixed today did not break what worked yesterday. Run every kind of test as a regression: performance, contracts, validity.
-- **Test data** — use *both* real-world and synthetic data; their different natures expose different bugs. Real-world data reveals defects and misunderstandings in requirements analysis; the surprises come from discovering what "typical" really means. Use synthetic data when you need a lot of it, when you need to stress boundary conditions, or when you need specific statistical properties.
-- **Exercising GUI systems** — capture/playback or scripted drivers. Beware tools that couple the test to the layout: move a dialog and the test falls. You cannot automate everything; nondeterministic output may require manual interpretation.
-- **Testing the tests** — see step 6.
-- **Design/methodology testing** — analyse metrics: McCabe cyclomatic complexity, inheritance fan-in and fan-out, response set, class coupling ratios. Some metrics give a passing grade; others are only useful by comparison against the rest of the codebase. A module whose metrics are markedly different from its brethren needs an excuse.
+- **Regression** — compare against previous or known values so today's fix does not unfix yesterday.
+  Run every kind of test as a regression: performance, contracts, validity.
+- **Data** — use both real-world and synthetic; their different natures expose different bugs. Real
+  data reveals defects and misunderstandings in the requirements, and the surprise is discovering what
+  "typical" actually means. Synthetic when you need volume, boundary stress, or specific statistical
+  properties.
+- **GUI** — capture/playback or scripted drivers, but beware tools that couple the test to the layout:
+  move a dialog and the test falls. Nondeterministic output may still need a human.
+- **Design metrics** — McCabe cyclomatic complexity, inheritance fan-in/fan-out, response set, class
+  coupling. Some give a pass mark; others only mean something relative to the codebase. A module whose
+  metrics differ markedly from its brethren needs an excuse.
 
-## 6. Test your tests
+## 6. Test your tests (Tip 64)
 
-**Use Saboteurs to Test Your Testing** (Tip 64). Think of your test suites as an elaborate security system designed to sound the alarm when a bug shows up. How better to test a security system than to try to break in?
+Treat the suite as a security system and try to break in. After writing a test for a specific bug,
+**cause that bug deliberately and confirm the test complains**. Appoint a project saboteur: separate
+copy of the tree, bugs introduced on purpose, verify the alarms sound.
 
-- After writing a test to detect a particular bug, **cause the bug deliberately and make sure the test complains**.
-- Appoint a project saboteur: take a separate copy of the source tree, introduce bugs on purpose, verify the tests catch them.
-- Make sure that alarms sound when they should.
+## 7. State coverage, not code coverage (Tip 65)
 
-## 7. Know how thorough is thorough enough
+You will never know how thorough is thorough enough. Coverage tools tell you which lines ran and give
+a general feel — do not expect 100%. States are not lines: a three-line function over two integers in
+0–999 has 1,000,000 logical states, 999,999 of which work, and running the line tells you nothing about
+the one that does not. The data you choose matters, and the **order** you traverse code can matter most.
 
-You don't, and you never will. Coverage analysis tools track which lines were executed and give a general feel for comprehensiveness — do not expect 100%.
+## 8. Early, often, automatic (Tips 62–63)
 
-**Test State Coverage, Not Code Coverage** (Tip 65). States are not equivalent to lines of code. A three-line function taking two integers in 0–999 has 1,000,000 logical states, 999,999 of which work and one that does not (when `a + b` equals zero). Executing the line tells you nothing about that. Beyond coverage, the data you use has a huge impact — and the *order* in which you traverse code may have the largest impact of all.
+Start as soon as you have code; minnows become sharks fast, and sharks are harder to catch. Tests
+running with every build beat a test plan on a shelf — code a little, test a little. "Automatically"
+means the **results** are interpreted automatically too. Run as often as possible and always before
+check-in; tests that cannot run frequently (stress rigs needing setup) still go on a scheduled basis
+with resources allocated. And **coding ain't done 'til all the tests run** (Tip 63): finishing the
+hacking does not entitle you to tell the boss it is done, because code is never really done and cannot
+be claimed usable until it passes every available test.
 
-## 8. Test early, often, automatically
+## 9. Tighten the net (Tips 49, 66)
 
-**Test Early. Test Often. Test Automatically.** (Tip 62). Start testing as soon as you have code. Those tiny minnows become giant, man-eating sharks pretty fast, and catching a shark is quite a bit harder. Tests that run with every build are much more effective than test plans that sit on a shelf. "Code a little, test a little."
+**Find bugs once** (Tip 66): once a human finds a bug it should be the last time a human finds it. Add
+a test — every time, no exceptions, no matter how trivial, no matter how loudly someone insists it
+could never recur, because it will. **Test your software, or your users will** (Tip 49): all software
+gets tested; the only question is by whom, and at what cost. Culture matters more than language here,
+and culture can be instilled in any project.
 
-**Coding Ain't Done 'Til All the Tests Run** (Tip 63). Finishing the hacking does not mean you can tell your boss or client it is done. It isn't. Code is never really done, and you cannot claim it is usable by anyone until it passes all of the available tests.
+## Checklist
 
-- "Automatically" means the **results are interpreted automatically** too.
-- Run tests as frequently as you can, and always before checking code into the repository.
-- Tests that cannot run frequently — stress tests needing special setup or equipment — still go on a regular, scheduled basis, with resources allocated.
+- [ ] Contracts exist, with tests derived from `require`, its boundaries, and `ensure`.
+- [ ] Subcomponents tested before the modules that use them; tests live where they can be found.
+- [ ] Harness handles setup, selection, analysis and reporting — not per-test scaffolding.
+- [ ] All six kinds of testing considered, each with an owner or a written reason it does not apply.
+- [ ] Both real and synthetic data used; boundary conditions stressed; logic tested with no GUI.
+- [ ] Every new test verified by deliberately reintroducing the bug it targets.
+- [ ] Full suite runs on every build with results interpreted automatically.
+- [ ] Every human-found bug is now trapped by an automated test.
 
-## 9. Tighten the net
+## Output
 
-The single most important concept in testing, obvious and in virtually every textbook, and still not done by most projects:
-
-**If a bug slips through the net of existing tests, add a new test to trap it next time.**
-
-**Find Bugs Once** (Tip 66). Once a human tester finds a bug, it should be the last time a human tester finds that bug. The automated tests should be modified to check for that particular bug from then on, every time, with no exceptions, no matter how trivial, and no matter how much the developer complains that it will never happen again. Because it will happen again.
-
-**Test Your Software, or Your Users Will** (Tip 49). All software you write will be tested — if not by you and your team, then by the eventual users. Testing is more cultural than technical; you can instil a testing culture in a project regardless of the language.
-
-## Pre-ship checklist
-
-- [ ] Every module has a contract, and tests derived from that contract.
-- [ ] Subcomponents are tested before the modules that use them.
-- [ ] Tests live where they can be found, and run from a single command.
-- [ ] Setup, selection, result analysis and failure reporting are handled by a harness, not per test.
-- [ ] All six kinds of testing have been considered, and each has an owner or a written reason it does not apply.
-- [ ] Both real-world and synthetic data have been used; boundary conditions were stressed.
-- [ ] The application logic has been tested with no GUI present.
-- [ ] Every new test has been verified by deliberately introducing the bug it targets.
-- [ ] The full suite runs automatically, results interpreted automatically, on every build.
-- [ ] Every bug found by a human is now trapped by an automated test.
-- [ ] Coverage is judged by states exercised and data used, not by lines hit.
+Report: **contract gaps** (which clause has no test), **order violations** (module tested before its
+parts), **harness gaps** (anything requiring a human to read output), **unowned test kinds**, and
+**escaped bugs with no new test**. For each, name the file and the missing test. Verdict is one of
+**trapping**, **partial** or **decorative** — a suite that passes while a known bug is live is
+decorative. Name the riskiest untested path rather than recommending more coverage generically. Read
+`references/unit-testing-and-harnesses.md` when building the harness or a test window, and
+`references/project-wide-testing.md` for the full six kinds, metric definitions, and the saboteur
+programme.
 
 ## References
 
-- `references/unit-testing-and-harnesses.md` — design to test, testing against contract, writing unit tests, harnesses, ad hoc tests, and building a test window, with source citations.
-- `references/project-wide-testing.md` — what to test, how to test, when to test, and tightening the net, with source citations.
+- `references/unit-testing-and-harnesses.md` — Tips 48–49: design to test, contract-driven unit tests, writing them, harnesses, ad hoc promotion, test windows.
+- `references/project-wide-testing.md` — Tips 62–66: what to test, how (data, GUI, metrics), when, state coverage, saboteurs, tightening the net.
