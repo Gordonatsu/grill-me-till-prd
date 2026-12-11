@@ -1,143 +1,158 @@
 ---
 name: dry-orthogonality-review
-description: Review code, designs and documentation for duplicated knowledge and interdependency — classify every duplication by its kind, test for orthogonality across teams, design, toolkits, code, tests and docs, and check that irreversible decisions have been kept reversible. Reach for it when auditing a module or a whole codebase, when a change keeps rippling, when the same rule appears in more than one place, or when a vendor, platform or deployment decision is being locked in.
+description: Audit duplicated knowledge and broken orthogonality. Use when a change keeps rippling, the same rule lives in two places, or an irreversible decision is being locked in.
 disable-model-invocation: true
 ---
 
 # DRY and Orthogonality Review
 
-Two axes, one review. **DRY** minimises duplication *within* a system. **Orthogonality** reduces the interdependency *among* a system's components. Used together, they produce systems that are more flexible, more understandable, and easier to debug, test and maintain.
-
-Run this review against a module, a package, a diff, or a whole codebase. Work the steps in order; report findings with file and line.
+Two axes, one review. **DRY** minimises duplication *within* a system;
+**orthogonality** reduces interdependency *among* components. Run it against a module,
+a diff or a codebase, in order, reporting findings with file and line.
 
 ## 1. Name the knowledge, then count its representations
 
-**DRY — Don't Repeat Yourself** (Tip 11).
+**Tip 11.** *Every piece of knowledge must have a single, unambiguous, authoritative
+representation within a system.*
 
-> Every piece of knowledge must have a single, unambiguous, authoritative representation within a system.
+**Knowledge, not text.** Two identical lines may be two different facts (fine); two
+differently-shaped lines may be one fact (not fine). The test: **if this fact changes,
+how many places must I edit?** The question is never whether you'll remember to change
+them all — it's when you'll forget.
 
-Note the word **knowledge**, not text. Two identical lines of code can be two different pieces of knowledge (fine). Two different-looking lines can be one piece of knowledge (not fine). The test is: *if this fact changes, how many places must I edit?*
-
-It isn't a question of whether you'll remember to change all of them. It's a question of when you'll forget.
-
-## 2. Classify every duplication you find
-
-Most duplication falls into one of four kinds. The kind determines the fix.
+## 2. Classify every duplication; the kind determines the fix
 
 | Kind | How it arises | Fix |
 |---|---|---|
-| **Imposed** | Developers feel they have no choice — the environment seems to require duplication. | Generate one representation from the other. Make the process *active*, not a one-time conversion. |
-| **Inadvertent** | Developers don't realise they are duplicating information. | Normalise against the underlying business model. |
-| **Impatient** | Developers get lazy and duplicate because it seems easier. | Discipline: spend the time up front. Shortcuts make for long delays. |
-| **Interdeveloper** | Multiple people on a team, or on different teams, duplicate a piece of information. | Communication, a clear design, a strong technical project leader, a well-understood division of responsibilities. |
+| **Imposed** | The environment seems to require it | Generate one representation from the other, **actively, every build** — a one-time conversion just restarts the duplication |
+| **Inadvertent** | Nobody noticed | Normalise against the underlying business model |
+| **Impatient** | Copying looked easier | Discipline: pay the time up front |
+| **Interdeveloper** | Parallel teams, undetected for years | Communication, clear ownership, a project librarian |
 
-### Imposed duplication — the techniques
+**Imposed** covers the mechanical cases: the same structure in two languages, classes
+mirroring a DB schema (generate from the online schema or its metadata), docs plus code
+(keep low-level knowledge *in* the code so comments stay high-level — untrustworthy
+comments are worse than none; or generate tests/docs from the authoritative source), and
+interface/implementation split by the language itself. That last one has no clean fix;
+its consolation is that a disagreeing header fails to compile. Never duplicate a
+function's header comment across both files.
 
-- **Multiple representations of information.** You need the same structure in two languages, or a class whose attributes mirror a database schema, or excerpts of programs that are also compiled and tested. Write a simple filter or code generator. Build structures in multiple languages from a common metadata representation each time the software is built. Generate class definitions from the online schema, or from the metadata used to build the schema. **The trick is to make the process active: this cannot be a one-time conversion, or you're back to duplicating data.**
-- **Documentation in code.** Keep the low-level knowledge in the code, where it belongs, and reserve comments for other, high-level explanations. Otherwise every change means changing both the code and the comments, and the comments will inevitably become out of date — and untrustworthy comments are worse than no comments at all.
-- **Documentation and code.** Both contain representations of the same knowledge. Generate the tests, or the docs, from the authoritative source. One team generated their acceptance tests programmatically from the client's test specification; when the client amended the specification, the test suite changed automatically, and generating acceptance tests took seconds.
-- **Language issues.** Languages that separate interface from implementation impose duplication. There is no easy technique — you are generally stuck with what you're given. The consolation: a header that disagrees with the implementation produces a compilation or linkage error, so you are told early. Do not duplicate a function or class header comment between the two files. Use the header to document interface issues and the implementation to document the details users don't need to know.
+**Inadvertent** has two shapes. *Same attribute on two objects* — a truck has a driver,
+a route has a driver, Sally calls in sick, which record changes? Normalise: is there a
+third object knitting driver, truck and route together? *Mutually dependent fields* — a
+`Line` with `start`, `end` and `length`; length is derived, so make it calculated.
 
-### Inadvertent duplication — normalise
+**The one sanctioned violation is performance** (caching an expensive computation), and it
+comes with a rule: **localise the impact** so the violation is invisible outside the
+class. That is why attributes should be read and written through accessors — it leaves
+room to add caching later.
 
-Two shapes to look for:
+**Impatient** tells you to catch it in the moment: about to copy a routine and tweak it,
+about to inline a literal because the header change rebuilds everything, about to fork a
+library class. You are saving seconds to lose hours.
 
-- **The same attribute on two objects.** A truck has a driver; a delivery route has a driver. Sally calls in sick — which one do you change? Normalise according to the underlying business model: does a truck really have a driver as part of its attribute set? Does a route? Or is there a third object that knits together a driver, a truck and a route?
-- **Mutually dependent data elements.** A `Line` with `start`, `end` and `length`. The length is defined by the start and end: change a point and the length changes. Make it a calculated field.
-
-**The escape hatch, and its rule.** You may violate DRY for performance — caching an expensive computation. The trick is to **localise the impact**: the violation must not be exposed to the outside world, so only the methods within the class have to keep things straight. This is why, where possible, you should always use accessor functions to read and write object attributes: it makes it easier to add functionality such as caching later.
-
-### Impatient duplication — the tell
-
-You are about to copy a routine and make a few changes. You are about to use a literal number here, and here, and here, because changing the header rebuilds the whole project. You are about to copy a class from the runtime library and modify it.
-
-Remember: **shortcuts make for long delays.** You may save seconds now at the potential loss of hours later. Impatient duplication is easy to detect and handle; it takes discipline and a willingness to spend time up front to save pain later.
-
-### Interdeveloper duplication — the hardest
-
-Entire sets of functionality may be inadvertently duplicated, and that duplication can go undetected for years. One audit found more than 10,000 programs, each containing its own version of Social Security number validation.
-
-- At a high level: a clear design, a strong technical project leader, a well-understood division of responsibilities.
-- At the module level: commonly needed functionality or data that doesn't fall into an obvious area of responsibility gets implemented many times over. Encourage active and frequent communication. Set up forums to discuss common problems, retaining a permanent history. Appoint a team member as **project librarian** whose job is to facilitate the exchange of knowledge. Have a central place in the source tree where utility routines and scripts can be deposited. Read other people's source code and documentation, informally or in code reviews — you're not snooping, you're learning from them. The access is reciprocal.
+**Interdeveloper** is the hardest and the most expensive — one audit found over 10,000
+programs each carrying its own Social Security validation. High level: clear design, a
+strong technical lead, understood division of responsibility. Module level: anything that
+falls between ownership areas gets built repeatedly. So hold forums that keep a written
+history, appoint a **project librarian**, keep a central home for utilities and scripts
+in the tree, and read each other's code — informally or in review. You are not snooping,
+you are learning, and the access is reciprocal.
 
 ## 3. Make it easy to reuse
 
-**Make It Easy to Reuse** (Tip 12). Foster an environment where it's easier to find and reuse existing stuff than to write it yourself. **If it isn't easy, people won't do it. And if you fail to reuse, you risk duplicating knowledge.**
-
-- One command to find it. One place to put it. One owner.
-- If your project's answer to "where would a date-parsing helper live?" is "I don't know", you will get a second one.
+**Tip 12.** Foster an environment where finding and reusing is easier than writing.
+**If it isn't easy, people won't.** One command to find it, one place to put it, one
+owner. If "where would a date-parsing helper live?" gets the answer "I don't know", you
+are about to get a second one.
 
 ## 4. Test for orthogonality
 
-**Eliminate Effects Between Unrelated Things** (Tip 13). Two or more things are orthogonal if changes in one do not affect any of the others. In a well-designed system the database code is orthogonal to the user interface: you can change the interface without affecting the database, and swap databases without changing the interface.
+**Tip 13.** Two things are orthogonal if changing one does not affect the other. Make
+components **self-contained**: independent, single-purpose, cohesive. Then ask —
 
-Design components that are **self-contained**: independent, with a single, well-defined purpose (cohesion). When components are isolated from one another, you know you can change one without worrying about the rest. As long as you don't change a component's external interfaces, you won't cause problems that ripple through the entire system.
+> *If I dramatically change the requirements behind one function, how many modules are
+> affected?* In an orthogonal system the answer is **one.**
 
-**The orthogonal design test.** Once you have your components mapped out, ask: *If I dramatically change the requirements behind a particular function, how many modules are affected?* In an orthogonal system, the answer should be **one**. Moving a button on a GUI panel should not require a change in the database schema. Adding context-sensitive help should not change the billing subsystem.
+Moving a button must not require a schema change; adding help must not touch billing.
+Then apply the real-world test: **don't rely on properties you can't control** — using a
+telephone number as a customer ID breaks the day area codes get reassigned.
 
-**The real-world decoupling test.** Ask how decoupled your design is from changes in the real world. Are you using a telephone number as a customer identifier? What happens when the phone company reassigns area codes? **Don't rely on the properties of things you can't control.**
+You get localised change (write, test, then forget a component), reuse of components your
+authors never imagined, and an arithmetic bonus: orthogonal components combining M and N
+behaviours give M × N; overlapping ones give less. You also get reduced risk — a sick
+module is contained and easy to excise, and third-party and platform coupling stays
+isolated to a small part of the build.
 
-### What orthogonality buys you
-
-**Productivity.** Changes are localised, so development and testing time are reduced; small self-contained components are easier to write than one large block, and can be designed, coded, unit tested and then forgotten — no need to keep changing existing code as you add new code. It promotes reuse: components with specific, well-defined responsibilities combine in ways their original implementors never envisioned. And there is a subtle gain: if one component does M distinct things and another does N, and they are orthogonal, the combination does M × N things. If they are not orthogonal there is overlap, and the result does less.
-
-**Reduced risk.** Diseased sections of code are isolated — a sick module is less likely to spread symptoms, and is easier to slice out and replace. The system is less fragile: small changes and fixes generate problems restricted to that area. It will probably be better tested, because testing components is easier. And you will not be as tightly tied to a particular vendor, product or platform, because the interfaces to those third-party components are isolated to smaller parts of the development.
-
-### Where to apply it
-
-| Area | Apply |
+| Area | What to check |
 |---|---|
-| **Project teams** | Organise into groups with well-defined responsibilities and minimal overlap. Start by separating infrastructure from application: each major infrastructure component gets its own subteam, and each obvious division of application functionality is similarly divided, then adjust to the people you have. **Measure:** how many people need to be involved in discussing each requested change? The larger the number, the less orthogonal the group. |
-| **Design** | Compose the system of cooperating modules, each implementing functionality independent of the others. Organise them into layers, each providing a level of abstraction. Because each layer uses only the abstractions provided by the layers below it, you can change underlying implementations without affecting code, and layering reduces the risk of runaway dependencies between modules. |
-| **Toolkits and libraries** | When you bring in a toolkit or a library from other team members, ask whether it imposes changes on your code that shouldn't be there. If an object persistence scheme is transparent, it's orthogonal. If it requires you to create or access objects in a special way, it isn't. Keeping such details isolated makes it easier to change vendors later. Expressing cross-cutting concerns declaratively as metadata, outside any code, keeps the application code orthogonal. |
-| **Coding** | See step 5. |
-| **Testing** | An orthogonal system is easier to test: interactions are formalised and limited, so more testing happens at module level, which is far easier to specify and perform than integration testing. **Building unit tests is itself a test of orthogonality** — what does it take to build and link a unit test? Do you have to drag in a large percentage of the rest of the system just to get a test to compile or link? If so, you have found a module that is not well decoupled. **Bug fixing is another assessment:** how localised is the fix? One module, or scattered throughout the system? When you make a change, does it fix everything, or do other problems mysteriously arise? Tag bug fixes on check-in and run monthly reports on the number of source files affected per fix. |
-| **Documentation** | The axes are content and presentation. With truly orthogonal documentation you can change the appearance dramatically without changing the content. Use style sheets and macros. |
+| **Teams** | Separate infrastructure from application, divide by function, then adjust to your people. **Measure: how many people must attend a discussion of each requested change?** More means less orthogonal. |
+| **Design** | Layers, each using only abstractions from layers below — implementations change without touching callers, and runaway dependencies are contained. |
+| **Toolkits** | Does it impose changes on your code that shouldn't be there? Transparent persistence is orthogonal; requiring special object creation is not. Cross-cutting concerns declared as metadata keep app code clean. |
+| **Coding** | Step 5. |
+| **Testing** | **Building a unit test is itself an orthogonality test** — if compiling one drags in a large share of the system, that module is not decoupled. Fix locality is another: does one change fix everything, or do mysteries appear? Tag fixes on check-in and report files-affected-per-fix monthly. |
+| **Documentation** | Content and presentation are the axes; style sheets and macros let you restyle dramatically without touching content. |
 
 ## 5. Hold orthogonality while you code
 
-Every time you write code you run the risk of reducing the orthogonality of your application. Unless you constantly monitor not just what you are doing but also the larger context of the application, you might unintentionally duplicate functionality in some other module, or express existing knowledge twice.
+Every line you write can reduce it. Keep monitoring the larger context or you will
+re-express existing knowledge somewhere else.
 
-- **Keep your code decoupled.** Write shy code — modules that don't reveal anything unnecessary to other modules and that don't rely on other modules' implementations. Try the Law of Demeter. If you need to change an object's state, get the object to do it for you. That keeps your code isolated from the other code's implementation.
-- **Avoid global data.** Every time your code references global data, it ties itself into the other components that share that data. Even globals you intend only to read can lead to trouble — for example if you suddenly need to make the code multithreaded. Explicitly pass any required context into your modules: as constructor parameters in object-oriented applications, or as a context structure you pass references to elsewhere. **Be careful with singletons** — many people use them as a kind of global variable, and they can lead to unnecessary linkage.
-- **Avoid similar functions.** A set of functions that all look alike — sharing common code at the start and end but with a different central algorithm — is a symptom of structural problems. Duplicate code is a symptom, not the disease. Look at the Strategy pattern for a better implementation.
+- **Write shy code.** Reveal nothing unnecessary, depend on no other module's
+  implementation, try the Law of Demeter — and if you need an object's state changed,
+  ask the object to do it.
+- **Avoid global data.** Each reference ties you to every other sharer, even read-only
+  globals, which bite the day you go multithreaded. Pass context explicitly: constructor
+  parameters in OO, a context structure elsewhere. **Be careful with singletons** — used
+  as global variables they create unnecessary linkage.
+- **Avoid similar functions.** A family sharing entry and exit code around a different
+  central algorithm is a structural symptom — the duplicate code is the symptom, not the
+  disease. Look at Strategy.
 
-Get into the habit of being constantly critical of your code. Look for opportunities to reorganise it to improve its structure and orthogonality. That process is refactoring.
+Being constantly critical this way *is* refactoring.
 
 ## 6. Check reversibility
 
-**There Are No Final Decisions** (Tip 14).
+**Tip 14 — there are no final decisions.** Every critical decision narrows the target
+reality; stack enough of them and the target is so small that when it moves, you miss by
+a lot. **Write decisions in sand, not stone.** If you lean hard on a fact you can almost
+guarantee it will change — the vendor gets bought out, you cannot hire for the technology,
+requirements and hardware outrun the build.
 
-Nothing is forever — and if you rely heavily on some fact, you can almost guarantee that it will change. With every critical decision, the project team commits to a smaller target — a narrower version of reality that has fewer options. By the time many critical decisions have been made, the target becomes so small that if it moves, you miss. And you may miss by a huge amount.
+Run four swap tests:
 
-**The mistake lies in assuming that any decision is cast in stone — and in not preparing for the contingencies that might arise. Instead of carving decisions in stone, think of them more as being written in the sand at the beach. A big wave can come along and wipe them out at any time.**
+- **Vendor** — if the database is abstracted as "persistence as a service", you can change
+  horses midstream. If its calls are entangled everywhere, you cannot.
+- **Deployment** — client-server to stand-alone is a deployment issue and should take days.
+  Longer means you did not design for reversibility. Both directions count.
+- **Platform** — a particular OS version: hard to support others, or trivial? Poor
+  encapsulation, high coupling and hard-coded parameters make it impossible.
+- **Configuration** — support stand-alone, client-server and n-tier by editing a config
+  file, if you think about it up front.
 
-Keeping to DRY, decoupling and metadata means you don't have to make as many critical, irreversible decisions. We don't always make the best decisions the first time around: we commit to a technology only to discover we can't hire enough people with the necessary skills; we lock in a vendor just before they get bought out; requirements, users and hardware change faster than we can get the software developed.
+Normally a third-party product hides behind a well-defined abstract interface — it has
+always been possible. When it genuinely cannot, put the requirement in metadata and let an
+automatic mechanism insert the statements. **Whatever you use, make it reversible: what is
+added automatically can be removed automatically.**
 
-**The reversibility tests:**
+## Output
 
-- **Vendor swap.** If you really abstracted the idea of a database out — to the point where it simply provides persistence as a service — you have the flexibility to change horses in midstream. If calls to the third-party product are entangled throughout the code, you are out of luck.
-- **Deployment swap.** Suppose the project begins as client-server, then marketing decides servers are too expensive and they want a stand-alone version. Since it's just a deployment issue, it shouldn't take more than a few days. If it would take longer, you haven't thought about reversibility. The other direction matters too: a stand-alone product that needs to be deployed client-server or n-tier should not be hard either.
-- **Platform swap.** Are you developing for a particular version of an OS? How hard will it be to support others? If you keep decisions soft and pliable it won't be hard at all. If you have poor encapsulation, high coupling, and hard-coded logic or parameters in the code, it might be impossible.
-- **Configuration, not recompilation.** Not sure how marketing wants to deploy the system? Think about it up front and you can support stand-alone, client-server or n-tier just by changing a configuration file.
+For each finding:
 
-**Normally you can hide a third-party product behind a well-defined, abstract interface** — in fact, it has always been possible on every project. But suppose you couldn't isolate it that cleanly. If you had to sprinkle certain statements liberally throughout the code, put that requirement in metadata and use some automatic mechanism to insert the statements into the code itself. **Whatever mechanism you use, make it reversible. If something is added automatically, it can be taken out automatically as well.**
+- **Location** — file and line, or module boundary.
+- **Axis** — duplication (which of the four kinds), orthogonality (which area), or reversibility.
+- **The knowledge or coupling**, in one sentence.
+- **Fix** — the specific technique above, or "board it up" if not now.
+- **Ripple** — how many other places must change today if this one does.
 
-No one knows what the future may hold, especially not us. So enable your code to rock-n-roll: to "rock on" when it can, to roll with the punches when it must.
+**Whole-system verdict:** if every change seems to break four unrelated things, the design
+and the code are not orthogonal. It is time to refactor.
 
-## Review output
-
-For each finding, report:
-
-- Location — file and line, or module boundary.
-- Axis — duplication (which of the four kinds) or orthogonality (which area) or reversibility.
-- The knowledge or the coupling — stated in one sentence.
-- Fix — the specific technique above, or "board it up" if it cannot be fixed now.
-- Ripple — how many other places must change today if this one does.
-
-**Verdict signals for the whole system:** if people are desperately struggling to make changes, and every change seems to cause four other things to go wrong, the project is probably not orthogonally designed and coded. Remember the helicopter. It's time to refactor.
+Read `references/duplication.md` when classifying an awkward duplication or setting up the
+reuse infrastructure, and `references/orthogonality-and-reversibility.md` when arguing the
+benefits to a team or working a reversibility test through a specific architecture.
 
 ## References
 
-- `references/duplication.md` — DRY in depth, the four kinds of duplication and their techniques, and making reuse easy, with source citations.
-- `references/orthogonality-and-reversibility.md` — what orthogonality is, its productivity and risk benefits, its application to teams, design, toolkits, coding, testing and documentation, and reversibility, with source citations.
+- `references/duplication.md` — DRY in depth, the four kinds and their techniques, making reuse easy, with source citations.
+- `references/orthogonality-and-reversibility.md` — orthogonality's productivity and risk cases, application across teams/design/toolkits/coding/testing/docs, and reversibility, with source citations.

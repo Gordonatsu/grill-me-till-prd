@@ -1,6 +1,6 @@
 ---
 name: expert-debugging
-description: Find the root cause of a defect and harden the system against it — reproduce it, visualise and trace the data, eliminate suspects, prove your assumptions, then close the gap that let it through. Reach for it when you have a failing test, a bug report, or a "that can't happen" moment.
+description: Find the root cause and close the gap that let it through. Use when you have a failing test, a bug report, or a "that can't happen" moment.
 disable-model-invocation: true
 ---
 

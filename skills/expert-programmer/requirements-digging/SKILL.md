@@ -1,6 +1,6 @@
 ---
 name: requirements-digging
-description: Dig requirements out from under assumptions, policy and politics instead of gathering them; separate need from policy, design and user interface; keep a project glossary; find the real constraints rather than thinking outside the box; know when to start and when to stop specifying; and stay sceptical of formal methods and expensive tools. Reach for it before a project starts, when a requirement keeps changing, when a problem looks impossible, or when a method is being sold as the answer.
+description: Dig requirements out from under assumptions, policy and politics. Use before a project starts, when a requirement keeps changing, when a problem looks impossible, or when a method is being sold as the answer.
 disable-model-invocation: true
 ---
 

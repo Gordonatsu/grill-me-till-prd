@@ -1,6 +1,6 @@
 ---
 name: expert-craft
-description: Run the professional-practice layer of software work — own the outcome instead of explaining it away, stop entropy before it spreads, decide what "good enough" means with your users, keep your knowledge portfolio solvent, and pitch every idea so the audience actually receives it. Reach for it when you are about to deliver bad news, when a codebase is sliding, when you are tempted to keep polishing, when your skills feel stale, or when a memo or proposal has to land.
+description: Own the outcome, not the excuse. Use when delivering bad news, a codebase is sliding, you want another week of polish, your skills feel stale, or a proposal has to land.
 disable-model-invocation: true
 ---
 

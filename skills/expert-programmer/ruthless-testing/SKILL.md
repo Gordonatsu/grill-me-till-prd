@@ -1,6 +1,6 @@
 ---
 name: ruthless-testing
-description: Build testability into code from the start and run a project-wide test net that catches defects before users do — design to test, test against contract, cover the six kinds of testing, test your tests, and tighten the net on every escaped bug. Reach for it when starting a module, when writing or hardening a test suite, or when a bug has just escaped into production.
+description: Build testability in and catch defects before users do. Use when starting a module, hardening a test suite, or after a bug escapes to production.
 disable-model-invocation: true
 ---
 

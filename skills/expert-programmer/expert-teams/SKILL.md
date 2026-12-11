@@ -1,6 +1,6 @@
 ---
 name: expert-teams
-description: Organise and run a software team so the pragmatic techniques survive contact with other people — split by functionality rather than job function, refuse broken windows collectively, appoint a water tester so the team is not boiled, speak to the outside with one branded voice, kill duplication with a librarian and focal points, automate the drudgery, and stop adding paint. Reach for it when you are forming or reshaping a team, when a team has gone quiet or careless, or when work is being duplicated across sub-teams.
+description: Organise a team so pragmatic techniques survive other people. Use when forming or reshaping a team, when a team has gone quiet or careless, or when sub-teams duplicate work.
 disable-model-invocation: true
 ---
 

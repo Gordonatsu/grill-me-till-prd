@@ -1,6 +1,6 @@
 ---
 name: expert-delivery
-description: Treat documentation, comments and release communication as engineering rather than chores — write English like code, build documentation in instead of bolting it on, generate every view from one authoritative model, publish rather than print, gently exceed what your users expected, and sign what you ship. Reach for it when you are writing or reviewing comments, standing up project documentation, deciding what a deliverable is "done" to, or preparing a handover and a release note.
+description: Treat documentation and release communication as engineering. Use when writing or reviewing comments, standing up project docs, defining "done", or preparing a handover or release note.
 disable-model-invocation: true
 ---
 

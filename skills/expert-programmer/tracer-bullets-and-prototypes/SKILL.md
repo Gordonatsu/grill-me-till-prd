@@ -1,6 +1,6 @@
 ---
 name: tracer-bullets-and-prototypes
-description: Decide between building an end-to-end skeleton you keep and a throwaway experiment you learn from, then write the parts that must change often in the vocabulary of the problem domain. Reach for it at the start of a new build, when requirements are vague, or when a risky unknown needs settling before you commit.
+description: Choose between a skeleton you keep and a throwaway you learn from. Use at the start of a build, when requirements are vague, or when a risky unknown needs settling before you commit.
 disable-model-invocation: true
 ---
 

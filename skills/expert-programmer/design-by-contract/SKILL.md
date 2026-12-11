@@ -1,6 +1,6 @@
 ---
 name: design-by-contract
-description: Define and enforce the rights and responsibilities of every module — preconditions, postconditions and invariants — then crash early when a contract is broken and balance every resource you allocate. Reach for it when designing an interface, hardening a module against bad input, deciding whether to raise an exception, or chasing a leak.
+description: Contract every module with preconditions, postconditions and invariants. Use when designing an interface, hardening against bad input, deciding whether to raise, or chasing a leak.
 disable-model-invocation: true
 ---
 

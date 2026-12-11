@@ -1,136 +1,134 @@
 ---
 name: expert-estimating
-description: Produce defensible estimates of time, size and speed — build a model, break it into components, value the parameters, calculate, then check your estimates against reality and iterate the schedule with the code. Reach for it when asked "how long", "how big", or "will this scale".
+description: Produce defensible estimates of time, size and speed. Use when asked "how long", "how big", or "will this scale".
 disable-model-invocation: true
 ---
 
 # Pragmatic Estimating
 
-**Estimate to Avoid Surprises** (Tip 18). By learning to estimate, and developing the skill to the point where you have an intuitive feel for the magnitudes of things, you will be able to show an apparent magical ability to determine their feasibility. When someone says "we'll send the backup over a slow link to the central site," you will know intuitively whether this is practical. When you are coding, you will know which subsystems need optimizing and which can be left alone.
+**Tip 18 — estimate to avoid surprises.** Pushed to an intuitive feel for
+magnitudes, you can judge "we'll send the backup over a slow link" or know which
+subsystems need optimising and which to leave alone.
 
-## First: what accuracy is needed?
+## Ask what accuracy is wanted, before you model
 
-All answers are estimates; some are just more accurate than others. The first question when someone asks for an estimate is **the context in which your answer will be taken**. Do they need high accuracy, or a ballpark figure?
+All answers are estimates; some are just more accurate. The first question is
+**the context your answer will be taken in**. Grandmother wants to know whether to
+make lunch or dinner; a diver running out of air wants seconds.
 
-- If your grandmother asks when you will arrive, she is probably wondering whether to make you lunch or dinner.
-- A diver trapped underwater and running out of air is interested in an answer down to the second.
-- If you are wondering how much edging to buy for a circular flower bed, "3" is probably good enough. At school, maybe "22/7". At a space agency, maybe 12 decimal places.
+**Units carry the accuracy claim, and the two must agree.** "130 working days"
+promises precision you do not feel; "about six months" invites a five-to-seven
+month window. Same duration, different contract — so choose units that reflect the
+accuracy you intend to convey, for any quantity, not just time.
 
-**The units you use change the interpretation of the result.** If you say something will take about 130 working days, people expect it to come in pretty close. If you say "Oh, about six months," they know to look for it any time between five and seven months from now. Both numbers represent the same duration, but "130 days" implies a higher degree of accuracy than you feel.
-
-| Duration | Quote the estimate in |
+| Duration | Quote in |
 |---|---|
 | 1–15 days | days |
 | 3–8 weeks | weeks |
 | 8–30 weeks | months |
-| 30+ weeks | think hard before giving an estimate |
+| 30+ weeks | think hard before estimating at all |
 
-So if you decide a project will take 125 working days (25 weeks), you might want to deliver an estimate of "about six months."
+## Before modelling, ask someone who has already done it
 
-The same concepts apply to estimates of any quantity: **choose the units of your answer to reflect the accuracy you intend to convey.**
+Every estimate rests on a model, but the trick that reliably gives good answers is
+finding someone who has been in a similar situation and seeing how it resolved. An
+exact match is unlikely; useful analogies are more common than you expect. Do this
+*before* you commit to building a model.
 
-## Where estimates come from
+## The five-step model
 
-All estimates are based on models of the problem. But before you get too deeply into building models, use the basic estimating trick that always gives good answers: **ask someone who's already done it.** Before you get too committed to model building, cast around for someone who's been in a similar situation in the past. See how their problem got solved. It is unlikely you'll ever find an exact match, but you'd be surprised how many times you can successfully draw on others' experiences.
+1. **Understand what's asked.** Scope belongs *in* the answer: "assuming no
+   accidents and gas in the car, 20 minutes."
+2. **Build a rough model.** Server plus arriving traffic; or your organisation's
+   development steps plus a vague implementation shape. Modelling pays off beyond
+   the estimate — it surfaces structure, and sometimes a cheaper variant of the
+   question itself ("Y is half the time and you lose one feature"). Extra effort
+   buys diminishing accuracy; experience tells you when to stop refining.
+3. **Break it into components** and find how they combine — additive values,
+   multiplying factors, or something structural like a traffic arrival process.
+   Identify every parameter.
+4. **Value the parameters.** Concentrate on the ones with most impact:
+   **parameters that multiply or divide dominate those that merely add.** Doubling
+   line speed doubles data received in an hour; adding 5 ms transit delay changes
+   nothing. Justify critical values by measuring the real system. Deriving an
+   estimate from sub-estimates is **where your largest errors creep in.**
+5. **Calculate, then hedge.** Complex systems get multiple runs varying the critical
+   parameters until you see which actually drive the model — a spreadsheet helps.
+   Then state the answer *in terms of those parameters*: "roughly three quarters of
+   a second on a fast disk with 64MB, one second with 48MB." Strange results are a
+   signal, not noise: if the arithmetic is right, your model or your understanding
+   is wrong, and that is worth more than the number.
 
-## The five-step estimating model
+**Track the estimates and the sub-estimates.** When one is wrong, do not shrug — find
+out why. Wrong parameters, or a wrong model? The next estimate is better for it.
 
-**1. Understand what's being asked.** Build an understanding of what is being asked. As well as the accuracy issues above, grasp the scope of the domain. Often this is implicit in the question, but make it a habit to think about scope before you start to guess. The scope you choose will form part of the answer you give: "Assuming there are no traffic accidents and there's gas in the car, I should be there in 20 minutes."
+## Schedules
 
-**2. Build a model of the system.** From your understanding of the question, build a rough and ready bare-bones mental model. For response times, your model may involve a server and some kind of arriving traffic. For a project, the model may be the steps your organization uses during development, plus a very rough picture of how the system might be implemented.
+**Tip 19 — iterate the schedule with the code.** Normal estimating rules break down on
+a sizable project, and the only way to know the timetable is experience *from that
+project*. Not a paradox if you work in increments: check requirements, analyse risk,
+design/implement/integrate, validate with users. Pinning iteration count and content
+up front is a mistake for anything but a trivial project — unless it repeats a prior
+project with the same team and technology, you are guessing. Finish and test the
+initial functionality, mark it increment one, then refine. Management wants one hard
+number before the start; formalising the refinement each iteration is how you give
+them the most accurate number available.
 
-Model building is creative and useful in the long term: the process often leads to discoveries of underlying patterns and processes that weren't apparent on the surface. You may even want to reexamine the original question: "You asked for an estimate to do X. However, it looks like Y, a variant of X, could be done in about half the time, and you lose only one feature."
+**When asked for an estimate: "I'll get back to you."** Slowing down to run the steps
+always beats the coffee-machine answer, which will come back to haunt you.
 
-Building the model introduces inaccuracies. This is inevitable, and also beneficial — you are trading off model simplicity for accuracy. Doubling the effort on the model may give you only a slight increase in accuracy. Your experience will tell you when to stop refining.
+## Algorithm speed
 
-**3. Break the model into components.** Discover the mathematical rules that describe how these components interact. Some components contribute a single value that is added into the result; some supply multiplying factors; others are more complicated, such as those that simulate the arrival of traffic at a node. Each component typically has parameters that affect how it contributes — at this stage, simply identify each parameter.
+**Tip 45 — estimate the order. Tip 46 — test the estimate.** O() means "on the order
+of" and bounds how a quantity scales: O(n²) doubles the records and takes roughly
+four times as long. Drop low-order terms and constants — O(n²/2 + 3n) is O(n²) —
+which is also the weakness: one O(n²) can be 1,000× faster than another. Applies to
+memory and any other resource, not only time.
 
-**4. Give each parameter a value.** You expect to introduce some errors here. The trick is to work out which parameters have the most impact on the result, and concentrate on getting them about right. **Typically, parameters whose values are added into a result are less significant than those that are multiplied or divided.** Doubling a line speed may double the amount of data received in an hour, while adding a 5 ms transit delay will have no noticeable effect.
+A routine taking 1 s for 100 records:
 
-You should have a justifiable way of calculating these critical parameters: measure the actual transaction arrival rate of the existing system, or find a similar system to measure. Often you will find yourself basing an estimate on other sub-estimates. **This is where your largest errors will creep in.**
+| Order | 1,000 records | Pattern to recognise |
+|---|---|---|
+| O(1) | 1 s | fixed work per call |
+| O(lg n) | ~3 s | **binary chop** — set halves each pass: binary search, tree walk, first set bit |
+| O(n) | 10 s | **simple loop** — exhaustive scan, array max, checksum |
+| O(n lg n) | ~33 s | **divide and conquer** — partition, solve halves, combine: quicksort (O(n²) on sorted input) |
+| O(n²) | 100 s | **nested loop** — bubble sort and friends |
+| O(2ⁿ) | ~10²⁶³ years | **combinatoric** — permutations: salesman, bin packing, equal-sum partition. 5 elements timed → 6× longer at 6, 42× at 7. Use heuristics |
 
-**5. Calculate the answers.** Only in the simplest cases will an estimate have a single answer. As systems get more complex, hedge your answers: run multiple calculations, varying the values of the critical parameters, until you work out which ones really drive the model. A spreadsheet can be a big help. Then couch your answer in terms of these parameters: "The response time is roughly three quarters of a second if the system has a fast disk and 64MB memory, and one second with 48MB memory." (Notice how "three quarters of a second" conveys a different feeling of accuracy than 750 ms.)
+The moment you write a loop you have an O(n); an inner loop makes it O(m × n).
+**Ask how big those values can get.** Bounded, and you know the cost. Dependent on
+an overnight batch or a name list, and you must consider the tail.
 
-During the calculation phase you may start getting answers that seem strange. **Don't be too quick to dismiss them.** If your arithmetic is correct, your understanding of the problem or your model is probably wrong. This is valuable information.
+- O(n²) — look for a divide-and-conquer reformulation at O(n lg n).
+- Unsure of time or memory — **run it**, vary the input size, plot it. Three or four
+  points show the shape: curving up, straight, or flattening.
+- A simple O(n²) can beat a complex O(n lg n) at small n, especially if the fast one
+  has an expensive inner loop or high setup cost. Insertion sort matches quicksort on
+  a small set and takes less time to write and debug.
+- Random test keys hide the ordered-input case; small inputs hide thrash at millions.
+- **The only timing that counts is your code, in production, on real data.** If
+  accurate timing is hard, profile how often each step executes and plot that against
+  input size.
 
-## Keep track of your estimating prowess
+**Beware premature optimisation** — confirm the algorithm is actually the bottleneck
+before spending on it.
 
-Record your estimates so you can see how close you were. If an overall estimate involved calculating sub-estimates, keep track of these as well. Often you'll find your estimates are pretty good — after a while, you'll come to expect this.
+## Output
 
-**When an estimate turns out wrong, don't just shrug and walk away.** Find out why it differed from your guess. Maybe you chose parameters that didn't match the reality of the problem. Maybe your model was wrong. Whatever the reason, take some time to uncover what happened. If you do, your next estimate will be better.
+Give, in this order:
 
-## Estimating project schedules
+1. **The accuracy claim and the units** you chose to carry it.
+2. **Scope assumptions** — stated as part of the answer, not hidden.
+3. **The number, hedged** by the parameters that drive it, never as false precision.
+4. **Which parameters you are least sure of**, and what measuring them would cost.
 
-The normal rules of estimating break down in the face of the complexities and vagaries of a sizable application development. Often the only way to determine the timetable for a project is by gaining experience on that same project. This needn't be a paradox if you practice incremental development, repeating:
-
-- Check requirements
-- Analyze risk
-- Design, implement, integrate
-- Validate with the users
-
-Initially you may have only a vague idea of how many iterations will be required, or how long they may be. Some methods require you to nail this down as part of the initial plan, but for all but the most trivial projects this is a mistake. Unless you are doing an application similar to a previous one, with the same team and the same technology, you'd just be guessing.
-
-So complete the coding and testing of the initial functionality and mark this as the end of the first increment. Based on that experience, refine your initial guess on the number of iterations and what can be included in each. The refinement gets better each time, and confidence in the schedule grows along with it.
-
-**Iterate the Schedule with the Code** (Tip 19). This may not be popular with management, who typically want a single, hard-and-fast number before the project even starts. Help them understand that the team, their productivity, and the environment will determine the schedule. By formalizing this, and refining the schedule as part of each iteration, you'll be giving them the most accurate scheduling estimates you can.
-
-## What to say when asked for an estimate
-
-**"I'll get back to you."**
-
-You almost always get better results if you slow the process down and spend some time going through the steps above. Estimates given at the coffee machine will — like the coffee — come back to haunt you.
-
-## Estimating algorithm speed
-
-**Estimate the Order of Your Algorithms** (Tip 45). **Test Your Estimates** (Tip 46).
-
-### The O() notation
-
-The O() notation is a mathematical way of dealing with approximations. Writing that a sort routine sorts n records in O(n²) time means the worst-case time taken will vary as the square of n: double the number of records and the time increases roughly fourfold. **Think of the O as meaning "on the order of."** It puts an upper bound on the value of the thing being measured — time, memory, and so on.
-
-Drop low-order terms and constant factors: O(n²/2 + 3n) is the same as O(n²). This is also a weakness — one O(n²) algorithm may be 1,000 times faster than another, and the notation won't tell you.
-
-A routine that takes 1 s to process 100 records:
-
-| Order | Time for 1,000 records |
-|---|---|
-| O(1) | 1 s |
-| O(lg n) | about 3 s |
-| O(n) | 10 s |
-| O(n lg n) | about 33 s |
-| O(n²) | 100 s |
-| O(2ⁿ) | about 10²⁶³ years |
-
-The notation applies to any resource, not just time — use it to model memory consumption too.
-
-### Common-sense estimation
-
-- **Simple loops.** A loop from 1 to n is likely O(n). Examples: exhaustive searches, finding the maximum value in an array, generating checksums.
-- **Nested loops.** Nesting one loop inside another gives O(m × n). This commonly occurs in simple sorting algorithms such as bubble sort, which tend to be O(n²).
-- **Binary chop.** If your algorithm halves the set of things it considers each time around the loop, it is likely logarithmic, O(lg n). Binary search of a sorted list, traversing a binary tree, finding the first set bit in a machine word.
-- **Divide and conquer.** Algorithms that partition their input, work on the two halves independently, then combine the result can be O(n lg(n)). Quicksort is the classic example — technically O(n²), because its behaviour degrades when fed sorted input, but average O(n lg(n)).
-- **Combinatoric.** Whenever algorithms start looking at the permutations of things, running times may get out of hand, because permutations involve factorials. Time a combinatoric algorithm for five elements: it will take six times longer for six, and 42 times longer for seven. Examples: travelling salesman, optimal container packing, partitioning a set of numbers so each set has the same total. Heuristics are often used to reduce these running times.
-
-### Algorithm speed in practice
-
-You are unlikely to spend much of your career writing sort routines; the library versions will probably outperform anything you write without substantial effort. But the basic kinds of algorithms pop up time and time again. **Whenever you find yourself writing a simple loop, you know you have an O(n) algorithm. If that loop contains an inner loop, you're looking at O(m × n). Ask yourself how large these values can get.** If the numbers are bounded, you will know how long the code will take to run. If they depend on external factors — the number of records in an overnight batch run, the number of names in a list of people — stop and consider the effect large values may have on running time or memory consumption.
-
-Approaches to potential problems:
-
-- If you have an O(n²) algorithm, try to find a divide-and-conquer approach that takes you down to O(n lg(n)).
-- If you're not sure how long your code will take or how much memory it will use, **run it**, varying the input record count or whatever is likely to impact the runtime. Then plot the results. Three or four points should give you the shape of the curve: curving upward, a straight line, or flattening off.
-- Consider what you're doing in the code itself. A simple O(n²) loop may perform better than a complex O(n lg(n)) one for smaller values of n, particularly if the O(n lg(n)) algorithm has an expensive inner loop.
-- Don't forget practical considerations. Runtime may look linear for small input sets, but feed the code millions of records and the time degrades as the system starts to thrash. If you test a sort routine with random keys, you may be surprised the first time it encounters ordered input.
-
-**The only timing that counts is the speed of your code, running in the production environment, with real data.** If it's tricky getting accurate timings, use a profiler to count the number of times the different steps in your algorithm get executed, and plot these figures against the size of the input.
-
-### Best isn't always best
-
-The fastest algorithm is not always the best for the job. Given a small input set, a straightforward insertion sort will perform just as well as a quicksort, and will take you less time to write and debug. Be careful if the algorithm you choose has a high setup cost — for small input sets this may dwarf the running time.
-
-**Be wary of premature optimization.** Make sure an algorithm really is a bottleneck before investing your precious time trying to improve it.
+Name an analogue if you found one, and say what it was. For scale questions, name the
+order, the input size that makes it hurt, and whether you have measured it or are
+extrapolating. Do not commit to a schedule length you have not earned from a
+completed increment.
 
 ## References
 
-- `references/estimating.md` — the five-step model, accuracy and units, project schedules, and keeping track of your prowess.
-- `references/algorithm-speed.md` — O() notation, common-sense estimation, testing estimates, and the "best isn't always best" trade-off.
+- `references/estimating.md` — the five-step model in full, accuracy and units worked examples, project-schedule iteration, and the record-keeping practice. Read when building a model, or when a past estimate was badly wrong and you need to find which step failed.
+- `references/algorithm-speed.md` — O() notation, the common-sense patterns, testing estimates, and the best-isn't-always-best trade-off. Read when choosing an algorithm or defending a scaling claim.
