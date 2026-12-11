@@ -1,0 +1,4 @@
+# Skills are markdown that agents read on Windows, Linux and macOS alike.
+# Store LF and check out LF, so the files never depend on a contributor's
+# core.autocrlf and git stops announcing a conversion it is about to make.
+* text=auto eol=lf
