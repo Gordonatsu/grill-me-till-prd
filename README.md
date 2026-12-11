@@ -17,7 +17,7 @@ any coding agent that reads a `SKILL.md` folder.
 
 ## The Pragmatic Programmer set
 
-Thirteen skills extracted from Andrew Hunt and David Thomas, *The Pragmatic
+Twelve skills extracted from Andrew Hunt and David Thomas, *The Pragmatic
 Programmer* (Addison Wesley, 1999). Unlike the three above, these do not sit in
 front of an irreversible step — they are working toolkits: named frameworks, the
 test that detects a violation, and the remedy that follows. Every one carries
@@ -33,7 +33,6 @@ test that detects a violation, and the remedy that follows. Every one carries
 | [refactoring-discipline](skills/expert-programmer/refactoring-discipline) | When to refactor, how to take it in small verified steps, and the good-enough stopping rule that keeps refactor-early from running forever. |
 | [dry-orthogonality-review](skills/expert-programmer/dry-orthogonality-review) | The four kinds of duplication and how each arises, the orthogonality test, and reversibility — there are no final decisions. |
 | [decoupled-architecture](skills/expert-programmer/decoupled-architecture) | The Law of Demeter, configure don't integrate, abstractions in code and details in metadata, temporal coupling and design for concurrency, views versus models, blackboards. |
-| [requirements-digging](skills/expert-programmer/requirements-digging) | Dig for requirements rather than gather them, keep a project glossary, find the box rather than thinking outside it, and stay sceptical of formal methods. |
 | [expert-toolchain](skills/expert-programmer/expert-toolchain) | Plain text, the shell, one editor well, always source control, text-manipulation languages, code generators, ubiquitous automation. |
 | [expert-teams](skills/expert-programmer/expert-teams) | Organise around functionality rather than job functions, no broken windows, boiled frogs, and knowing when to stop adding paint. |
 | [expert-delivery](skills/expert-programmer/expert-delivery) | Build documentation in rather than bolting it on, treat English as just another programming language, gently exceed expectations, sign your work. |
@@ -91,35 +90,34 @@ skills/
 ├── engineering/
 │   ├── build-review-ship/
 │   └── risky-changes/
-└── expert-programmer/
-    ├── expert-debugging/
-    ├── expert-estimating/
-    ├── expert-craft/
-    ├── expert-teams/
-    ├── expert-delivery/
-    ├── expert-toolchain/
-    ├── design-by-contract/
-    ├── tracer-bullets-and-prototypes/
-    ├── ruthless-testing/
-    ├── refactoring-discipline/
-    ├── dry-orthogonality-review/
-    ├── decoupled-architecture/
-    ├── requirements-digging/
-    └── security-expert/
-        ├── security-design-frame/
-        ├── protection-goal-prioritisation/
-        ├── usable-security-review/
-        ├── auth-protocol-review/
-        ├── crypto-usage-review/
-        ├── access-control-review/
-        ├── distributed-failure-review/
-        ├── inference-control-review/
-        ├── ledger-integrity-design/
-        ├── dual-control-design/
-        ├── biometric-system-review/
-        ├── side-channel-review/
-        ├── privacy-and-data-protection/
-        └── dependability-metrics/
+├── expert-programmer/
+│   ├── expert-debugging/
+│   ├── expert-estimating/
+│   ├── expert-craft/
+│   ├── expert-teams/
+│   ├── expert-delivery/
+│   ├── expert-toolchain/
+│   ├── design-by-contract/
+│   ├── tracer-bullets-and-prototypes/
+│   ├── ruthless-testing/
+│   ├── refactoring-discipline/
+│   ├── dry-orthogonality-review/
+│   └── decoupled-architecture/
+└── security-expert/
+    ├── security-design-frame/
+    ├── protection-goal-prioritisation/
+    ├── usable-security-review/
+    ├── auth-protocol-review/
+    ├── crypto-usage-review/
+    ├── access-control-review/
+    ├── distributed-failure-review/
+    ├── inference-control-review/
+    ├── ledger-integrity-design/
+    ├── dual-control-design/
+    ├── biometric-system-review/
+    ├── side-channel-review/
+    ├── privacy-and-data-protection/
+    └── dependability-metrics/
 ```
 
 One directory per skill, named after the skill. `SKILL.md` is the entry point; a
@@ -131,7 +129,7 @@ skill may also carry `references/`, `scripts/` or `assets/` beside it.
 with a PRD output convention, a fifteen-section document anatomy and an explicit rule
 for handling "I don't know" answers.
 
-The thirteen skills under `skills/expert-programmer/` are extracted from Andrew Hunt and
+The twelve skills under `skills/expert-programmer/` are extracted from Andrew Hunt and
 David Thomas, *The Pragmatic Programmer* (Addison Wesley, 1999, first edition).
 Framework names, tests and Tip wording are the authors' own; the examples are
 modernised, because the book's are 1999-era (CORBA, EJB, Perl, Java 1.x). Each
