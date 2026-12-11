@@ -39,6 +39,35 @@ test that detects a violation, and the remedy that follows. Every one carries
 | [expert-delivery](skills/expert-programmer/expert-delivery) | Build documentation in rather than bolting it on, treat English as just another programming language, gently exceed expectations, sign your work. |
 | [expert-craft](skills/expert-programmer/expert-craft) | Care about your craft, take responsibility, be a catalyst for change, keep a knowledge portfolio, and communicate with intent. |
 
+## The Security Engineering set
+
+Fourteen skills extracted from Ross Anderson, *Security Engineering* (Wiley, 3rd
+edition, 2020). Unlike the two sets above these are review instruments: each one
+walks a design or a codebase against the failure modes that have actually broken
+systems, and names the assumption each failure breaks.
+
+They carry no `disable-model-invocation`, so the main agent and a reviewing agent
+can both reach them. Nine carry a `references/` folder for the attack catalogues
+and case studies; the other five are single files. None cite the book — they are
+written as operational procedures, not as annotated extracts.
+
+| Skill | What it gives you |
+| --- | --- |
+| [security-design-frame](skills/security-expert/security-design-frame) | The four-pillar frame — policy, mechanism, assurance, incentive — plus the opponent taxonomy, for judging whether a control is real or theatre. |
+| [protection-goal-prioritisation](skills/security-expert/protection-goal-prioritisation) | What to protect and how much: risk registers and their politics, ALE guesswork, insurance and correlated risk, error budgets, the zero-CVE fallacy. |
+| [usable-security-review](skills/security-expert/usable-security-review) | Audits auth flows for the ways they fail through their users: recovery, entry, storage, retry handling, phishing exposure, hazardous defaults, confirmation fatigue. |
+| [auth-protocol-review](skills/security-expert/auth-protocol-review) | Replay, reflection, middleperson, message manipulation, chosen-protocol and environment-change attacks, plus freshness, identity binding and key management. |
+| [crypto-usage-review](skills/security-expert/crypto-usage-review) | Mode and primitive selection, unsafe library defaults, integrity coverage, key sizes and lifetimes, and what FDE, HSMs, enclaves and blockchains actually deliver. |
+| [access-control-review](skills/security-expert/access-control-review) | Policy models, mechanism classes, reference-monitor properties, and the failure catalogue from memory safety to confused deputy to environmental creep. |
+| [distributed-failure-review](skills/security-expert/distributed-failure-review) | Stale security state, mis-ordered updates, deadlock, non-convergence, time as an attack surface, recovery versus finality, and the ten naming principles. |
+| [inference-control-review](skills/security-expert/inference-control-review) | Whether "anonymised" data really is: re-identification, database reconstruction, active attacks, and when differential privacy is and is not the answer. |
+| [ledger-integrity-design](skills/security-expert/ledger-integrity-design) | Double-entry invariants, the Clark-Wilson model, dual control versus functional separation, prevent-detect-recover, and insider fraud patterns. |
+| [dual-control-design](skills/security-expert/dual-control-design) | Shared-control and threshold schemes, delegation and succession rules, collusion, compulsion, and maintenance paths that do not leak the unlock code. |
+| [biometric-system-review](skills/security-expert/biometric-system-review) | Verification versus identification statistics, error-rate trade-offs, recordings and freshness, population variation, collusion, compulsion, and the template-privacy claim. |
+| [side-channel-review](skills/security-expert/side-channel-review) | Timing, power, cache, glitching, microarchitectural, acoustic, optical, sensor and social channels — with the defences and how much each is worth. |
+| [privacy-and-data-protection](skills/security-expert/privacy-and-data-protection) | Purpose and legal basis, sensitive categories, retention and deletion, context boundaries, inference beyond what was collected, and the forensic consequences of logging. |
+| [dependability-metrics](skills/security-expert/dependability-metrics) | What testing can and cannot buy, the attacker-defender asymmetry, process assurance, the milk-or-wine question, and support lifetime as a security property. |
+
 ## Install
 
 A skill is just a folder. Copy it where your agent looks:
@@ -75,7 +104,22 @@ skills/
     ├── refactoring-discipline/
     ├── dry-orthogonality-review/
     ├── decoupled-architecture/
-    └── requirements-digging/
+    ├── requirements-digging/
+    └── security-expert/
+        ├── security-design-frame/
+        ├── protection-goal-prioritisation/
+        ├── usable-security-review/
+        ├── auth-protocol-review/
+        ├── crypto-usage-review/
+        ├── access-control-review/
+        ├── distributed-failure-review/
+        ├── inference-control-review/
+        ├── ledger-integrity-design/
+        ├── dual-control-design/
+        ├── biometric-system-review/
+        ├── side-channel-review/
+        ├── privacy-and-data-protection/
+        └── dependability-metrics/
 ```
 
 One directory per skill, named after the skill. `SKILL.md` is the entry point; a
@@ -93,3 +137,11 @@ Framework names, tests and Tip wording are the authors' own; the examples are
 modernised, because the book's are 1999-era (CORBA, EJB, Perl, Java 1.x). Each
 reference file cites the section and Tip number it came from, so anything can be
 traced back to the book.
+
+The fourteen skills under `skills/security-expert/` are extracted from Ross
+Anderson, *Security Engineering* (Wiley, 3rd edition, 2020). Framework names —
+the four-pillar frame, Clark-Wilson, the lattice model, the naming principles —
+are the author's own, as are the attack and failure names. They carry no source
+citations by design: each skill is written as an operational procedure the agent
+runs, not as an annotated extract, so the book stays the reference rather than the
+skill.
