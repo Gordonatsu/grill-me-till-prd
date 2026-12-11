@@ -2,20 +2,26 @@
 
 Qoder Cloud Agents sessions, one per model. A session cannot override its agent's model, so each seat is its own agent.
 
-## Resources
+## Set up your seats
 
-| Seat | Agent | Model | Agent ID |
-|---|---|---|---|
-| kimi | `brs-reviewer-kimi` | Kimi-K3.1-Pro (`kmodel_latest`, effort high) | `agent_00xx7c03lsyrkhb7wy8r` |
-| glm | `brs-reviewer-glm` | GLM-5.4 (`gmodel_latest`, effort high) | `agent_00xx7c2mc40lc9ki13du` |
-| deepseek | `brs-reviewer-deepseek` | DeepSeek-V4-Pro (`dmodel`, effort high) | `agent_00xx7c3n13fupr48qh0o` |
-| qwen | `brs-reviewer-qwen` | Qwen4-Max (`qmodel_latest`, effort high) | `agent_00xx7c4m75ssg64ly0ul` |
+Create one reviewer agent per model you want in the roster, plus one shared
+environment that can mount a repository. Give the agents a naming convention you
+can grep for — this file assumes `brs-reviewer-<seat>` and
+`brs-review-environment` — and resolve their IDs at run time by name rather than
+hardcoding them, because a recreated agent gets a new ID.
 
-Environment `brs-review-environment`: `env_00xx7an2q0ikhqn0l6xq`
+| Seat | Agent | Model |
+|---|---|---|
+| kimi | `brs-reviewer-kimi` | a strong general reviewer |
+| glm | `brs-reviewer-glm` | a second vendor, for disagreement |
+| deepseek | `brs-reviewer-deepseek` | a third vendor |
+| qwen | `brs-reviewer-qwen` | a fourth vendor |
 
-Roster: normal = kimi. Huge = kimi + glm + deepseek + qwen.
+Roster: normal = one seat. Huge = all four.
 
-If an ID no longer resolves, call `mcp__qca__list_agents` and match the `brs-reviewer-*` names; call `mcp__qca__list_environments` for the environment. Never invent an ID.
+Before dispatch, call `mcp__qca__list_agents` and `mcp__qca__list_environments`
+and match the names. Never invent an ID, and never paste a real ID back into
+this file.
 
 ## Token
 
@@ -36,8 +42,8 @@ Never push main. Ask before pushing.
 
 ```json
 {
-  "agent": "agent_00xx7c03lsyrkhb7wy8r",
-  "environment_id": "env_00xx7an2q0ikhqn0l6xq",
+  "agent": "<id resolved from brs-reviewer-<seat>>",
+  "environment_id": "<id resolved from brs-review-environment>",
   "title": "review <slug> <seat>",
   "resources": [
     {

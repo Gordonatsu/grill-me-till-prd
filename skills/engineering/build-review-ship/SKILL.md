@@ -19,7 +19,7 @@ Never write a token, key or password into memory, a file, or a commit.
 
 Classify before building. State the call in one line; ask only when it is genuinely ambiguous.
 
-**Bug?** Reproduce it end-to-end like a real user *before* writing any fix. UI: drive the running app in a browser (gstack `/browse`, the in-app browser, or Playwright) and capture the failure. CLI or API: run the real command and capture its output. If it cannot be reproduced, stop and say so — do not guess at a fix.
+**Bug?** Reproduce it end-to-end like a real user *before* writing any fix. UI: drive the running app in a browser (gstack `/browse`, the in-app browser, or Playwright) and capture the failure. CLI or API: run the real command and capture its output. If it cannot be reproduced, stop and say so — do not guess at a fix. Once reproduced, load the `expert-debugging` skill and follow it: it carries the debugging procedure and checklist, including where to start, visualising the data, rubber ducking, process of elimination, and proving the cause rather than assuming it.
 
 **Risky?** Anything that could break production, lose data, or be hard to reverse. Blast radius only; size does not matter. Risky changes run the full `grill-me-till-prd` PRD grill, then the `risky-changes` sub-skill, before any code is written.
 
@@ -34,9 +34,9 @@ Then the **build gate**, in order:
 1. Detect the project's real commands from `package.json`, `pyproject.toml`, `Makefile` or the CI config, and run tests, typecheck and lint.
 2. If a command does not exist, say which one is missing and ask whether to add it or waive it. Never silently skip.
 3. Run the app and take a screenshot of the real thing. If it cannot run here, say so and ask.
-4. **Simplify pass** — dispatch the plain `code-simplifier` agent (the user-level one in `~/.qoder/agents`, `model: inherit`). Never dispatch `code-simplifier:code-simplifier`: the plugin copy ships `model: opus`, which Qoder does not have, so it fails immediately with "Model 'opus' is unavailable". If the simplifier fails on a model or quota error, run the pass on a `general-purpose` subagent instead, with this brief: "Simplify the code changed in this diff for clarity and consistency. Do not change behaviour. Follow the conventions already in the project. Touch nothing outside the diff. Report what you changed and why." Then apply the `karpathy-guidelines` check.
+4. **Simplify pass** — dispatch a `code-simplifier` agent that inherits the session model. Prefer your own user-level agent over a plugin copy: a plugin can pin a model your host does not have, and the pass then fails before it starts. If the simplifier fails on a model or quota error, run the pass on a `general-purpose` subagent instead, with this brief: "Simplify the code changed in this diff for clarity and consistency. Do not change behaviour. Follow the conventions already in the project. Touch nothing outside the diff. Report what you changed and why." Then apply the `karpathy-guidelines` check. The pass itself is mechanical; the judgment about *when* to refactor, how to take it in small verified steps, and when to stop is in the `refactoring-discipline` skill. Read it before calling the pass done.
 
-A failing gate is fixed before review, not reported and moved past.
+A failing gate is fixed before review, not reported and moved past. Treat it as a bug, not a symptom: load `expert-debugging` and follow it. When the question is what the tests should cover rather than why one failed, load `ruthless-testing`.
 
 ## Phase 2 · review
 
@@ -47,7 +47,7 @@ A failing gate is fixed before review, not reported and moved past.
 | normal | `coderabbit:code-reviewer` | Kimi-K3.1-Pro |
 | huge | CodeRabbit + 3 fresh lens subagents: security & trust boundaries, data & migrations, tests & edge cases | Kimi + GLM-5.4 + DeepSeek-V4-Pro + Qwen4-Max |
 
-Reviewers never edit. Dispatch them in parallel. Ask before dispatching cloud reviewers (see *Gates*). Transport, agent IDs and polling: `references/cloud-review.md`. Briefs and the finding format: `references/reviewer-briefs.md`.
+Reviewers never edit. Dispatch them in parallel. Ask before dispatching cloud reviewers (see *Gates*). Transport, agent IDs and polling: `references/cloud-review.md`. Briefs and the finding format: `references/reviewer-briefs.md`. The tests-and-edge-cases lens is sharper with the book's test strategy behind it: load `ruthless-testing` when briefing that lens or judging its findings.
 
 **Score every finding:** `score = round(frequency × severity / 2.5)`, each axis 1–5.
 
@@ -68,10 +68,11 @@ Reviewers never edit. Dispatch them in parallel. Ask before dispatching cloud re
 1. **Detect the path.** Protected main, or other people push to it → branch and open a PR (`gh`, or gstack `/ship`). Your own repo with a writable main → `git pull --rebase`, then push to main.
 2. **Security.** Run the L3 deep review on the diff (`security-scan` skill). It blocks the push. If L3 is switched off in Qoder Security settings, say so plainly and ask whether to push without it.
 3. **Approve the push.** Stop immediately before it and ask. Refuse to run with uncommitted changes.
-4. **Watch CI** to completion (`gh run watch`, in the background). Green → continue. Red → show the failing job and its logs, stop, and let the user choose fix-forward or revert. Give up after about 20 minutes and hand back with the current status.
-5. **After landing.** Audit what actually arrived on main against the approved set: unexpected files, stray debug code or logs, lockfile and dependency changes, config, env and migration changes, anything that looks like a secret. Then hit the live app and re-run the golden path with a screenshot. Ask for the deployed URL once per repo and keep it in project memory.
-6. **Risky changes only.** Offer the L4 cloud scan after landing (see *Gates*). It is asynchronous: it returns a report link and results are picked up later.
-7. **If the post-land check finds a bug**, show the evidence and ask whether to fix it here or hand it to a fresh thread. Both routes start again at phase 1 with that bug as the task.
+4. **Delivery check.** Confirm what you are handing over, not just that it runs: the documentation is built in rather than bolted on, the comments explain *why* rather than restating the code, the people receiving it know what to expect, and you would put your name on it. Detail and the writing rules: `references/delivery.md`.
+5. **Watch CI** to completion (`gh run watch`, in the background). Green → continue. Red → show the failing job and its logs, stop, and let the user choose fix-forward or revert. Give up after about 20 minutes and hand back with the current status.
+6. **After landing.** Audit what actually arrived on main against the approved set: unexpected files, stray debug code or logs, lockfile and dependency changes, config, env and migration changes, anything that looks like a secret. Then hit the live app and re-run the golden path with a screenshot. Ask for the deployed URL once per repo and keep it in project memory.
+7. **Risky changes only.** Offer the L4 cloud scan after landing (see *Gates*). It is asynchronous: it returns a report link and results are picked up later.
+8. **If the post-land check finds a bug**, show the evidence and ask whether to fix it here or hand it to a fresh thread. Both routes start again at phase 1 with that bug as the task.
 
 ## Gates — always stop and ask
 
@@ -97,5 +98,11 @@ Say what did not run. Never imply a check passed.
 
 ## Resources
 
-- `references/cloud-review.md` — cloud reviewer agents, session creation, token handling, polling.
+- `references/cloud-review.md` — cloud reviewer seats, session creation, token handling, polling.
 - `references/reviewer-briefs.md` — briefs for the local lenses, the cloud reviewers and the second opinion, plus the finding format.
+- `references/delivery.md` — what to check before landing: documentation built in, comments that explain why, expectations communicated, work you would sign.
+
+Four sibling skills are named above (`expert-debugging`, `ruthless-testing`,
+`refactoring-discipline`, `grill-me-till-prd`). Load them by name; the first
+three ship in this repo under `skills/expert-programmer/`. If one is not
+installed, carry on without it and say so.
