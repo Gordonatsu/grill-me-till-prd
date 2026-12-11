@@ -17,7 +17,7 @@ any coding agent that reads a `SKILL.md` folder.
 
 ## The Pragmatic Programmer set
 
-Fourteen skills extracted from Andrew Hunt and David Thomas, *The Pragmatic
+Thirteen skills extracted from Andrew Hunt and David Thomas, *The Pragmatic
 Programmer* (Addison Wesley, 1999). Unlike the three above, these do not sit in
 front of an irreversible step — they are working toolkits: named frameworks, the
 test that detects a violation, and the remedy that follows. Every one carries
@@ -38,7 +38,6 @@ test that detects a violation, and the remedy that follows. Every one carries
 | [expert-teams](skills/expert-programmer/expert-teams) | Organise around functionality rather than job functions, no broken windows, boiled frogs, and knowing when to stop adding paint. |
 | [expert-delivery](skills/expert-programmer/expert-delivery) | Build documentation in rather than bolting it on, treat English as just another programming language, gently exceed expectations, sign your work. |
 | [expert-craft](skills/expert-programmer/expert-craft) | Care about your craft, take responsibility, be a catalyst for change, keep a knowledge portfolio, and communicate with intent. |
-| [expert-programmer](skills/expert-programmer/expert-programmer) | The whole book as a browsable library: eight chapter files, all seventy Tips, a glossary, patterns and a one-page cheatsheet. |
 
 ## Install
 
@@ -70,7 +69,6 @@ skills/
     ├── expert-teams/
     ├── expert-delivery/
     ├── expert-toolchain/
-    ├── expert-programmer/
     ├── design-by-contract/
     ├── tracer-bullets-and-prototypes/
     ├── ruthless-testing/
@@ -89,7 +87,7 @@ skill may also carry `references/`, `scripts/` or `assets/` beside it.
 with a PRD output convention, a fifteen-section document anatomy and an explicit rule
 for handling "I don't know" answers.
 
-The fourteen skills under `skills/expert-programmer/` are extracted from Andrew Hunt and
+The thirteen skills under `skills/expert-programmer/` are extracted from Andrew Hunt and
 David Thomas, *The Pragmatic Programmer* (Addison Wesley, 1999, first edition).
 Framework names, tests and Tip wording are the authors' own; the examples are
 modernised, because the book's are 1999-era (CORBA, EJB, Perl, Java 1.x). Each
