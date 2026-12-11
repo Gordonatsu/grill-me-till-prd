@@ -13,7 +13,7 @@ any coding agent that reads a `SKILL.md` folder.
 | --- | --- |
 | [grill-me-till-prd](skills/productivity/grill-me-till-prd) | Building from a one-line prompt. Interrogates the idea one question at a time, then writes the decisions to a PRD. |
 | [risky-changes](skills/engineering/risky-changes) | Landing a change with real blast radius without a checked assumption list, a measured baseline, a rollback path and a go/no-go. |
-| [build-review-ship](skills/engineering/build-review-ship) | Shipping on your own review. Builds, then routes the diff through independent reviewers with scored findings and approval gates. |
+| [build-review-ship](skills/engineering/build-review-ship) | Shipping on your own review. Builds, then routes the diff through independent reviewers with scored findings and approval gates. Security-sensitive paths auto-route to a hostile auditor. |
 
 ## The Pragmatic Programmer set
 
@@ -49,6 +49,13 @@ They carry no `disable-model-invocation`, so the main agent and a reviewing agen
 can both reach them. Nine carry a `references/` folder for the attack catalogues
 and case studies; the other five are single files. None cite the book — they are
 written as operational procedures, not as annotated extracts.
+
+They are meant to be routed to rather than loaded wholesale. A separate
+*Security Auditor* agent — instructions in a coding agent's custom-agent definition,
+not a skill in this repo — keeps a domain table that names which of these to open for
+which kind of review, and loads only what the scope justifies. Chapters 27.5 and 28.2–28.3
+did not become skills: that material is process rather than instrument, so it lives as
+`skills/engineering/build-review-ship/references/security-lifecycle.md`.
 
 | Skill | What it gives you |
 | --- | --- |
