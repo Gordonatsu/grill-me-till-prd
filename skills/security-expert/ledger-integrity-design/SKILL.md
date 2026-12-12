@@ -1,6 +1,6 @@
 ---
 name: ledger-integrity-design
-description: Design or review a system that moves value — double-entry invariants, Clark-Wilson integrity, dual control vs separation of duties, append-only audit trails, insider fraud. Use for ledgers, wallets and payouts, "how do we stop money being created".
+description: Design or review a system that moves value — double-entry invariants, Clark-Wilson integrity, dual control vs separation of duties, append-only audit trails, insider fraud, and the implementation checks on a payment path: server-side pricing, idempotency keys, processor webhook signatures, rounding and settlement. Use for ledgers, wallets and payouts, checkout, refunds and disputes, "how do we stop money being created", "can this charge be replayed", "is this webhook authenticated".
 ---
 
 # Ledger Integrity Design
@@ -72,7 +72,18 @@ Staff notice loopholes and exploit them. One bank did not audit address changes 
 
 Check the unglamorous paths: address and contact changes, statement and notification addresses, password and recovery changes, limits and thresholds, fee waivers, manual journal entries, corrections and reversals, and anything with a "backdate" option.
 
-## 8. Check the compliance budget
+## 8. Check the money path at implementation level
+
+An invariant stated in a design document does not survive a checkout flow. The losses that
+actually happen are a price taken from the request, a retried charge that created two
+payments, a webhook credited without its signature verified over the raw bytes, and a
+rounding rule that differs on the two sides of a split.
+
+Read `references/payment-implementation.md` and walk it against every endpoint or job that
+creates, authorises, captures, refunds, disputes or settles value. Record the verdict per
+flow, not per system: a ledger with one sound path and one unsound path is unsound.
+
+## 9. Check the compliance budget
 
 Staff have only so much compliance budget — they will only spend so much time on security rituals that get in the way. Controls that become rituals get practised for years after their purpose has been forgotten.
 
@@ -83,3 +94,5 @@ Then check the human factors: systems end up vulnerable when helpful subordinate
 ## Output
 
 State the invariant and whether it is enforced in the data layer, the Clark-Wilson mapping with any missing rules named, which controls are prevention versus detection versus recovery, the dual-control and functional-separation boundaries, the audit trail's reconstructability, the loophole paths checked, and the residual insider exposure — including the list of people who must be trusted, how many there are, and how they are watched.
+
+Where value moves, add the per-flow verdicts from `references/payment-implementation.md`: amount source, money representation, idempotency, webhook verification, state transitions, reconciliation, card scope, refund limits.

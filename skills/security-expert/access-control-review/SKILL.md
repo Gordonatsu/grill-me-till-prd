@@ -1,6 +1,6 @@
 ---
 name: access-control-review
-description: Review authorization end to end — policy model, mechanism layer, reference-monitor properties, confused deputy, race conditions, confirmation fatigue. Use for permission code, multi-tenant separation, "is this authz model sound".
+description: Review authorization end to end — policy model, mechanism layer, reference-monitor properties, confused deputy, race conditions, confirmation fatigue, and object- and function-level checks on API endpoints. Use for permission code, multi-tenant separation, endpoints that take identifiers, "is this authz model sound", "can a user read another user's record".
 ---
 
 # Access Control Review
@@ -70,6 +70,12 @@ List every assumption the access-control model makes about who operates the mach
 ## 7. Check that the mechanism is usable
 
 Many technical security failures are due at least in part to the poor usability of the protection mechanisms developers are expected to use. Crypto APIs induce unsafe defaults; access control is just as bad. If the mechanism is easy to get wrong, it will be got wrong, and the finding is in the mechanism as much as the call site.
+
+## 8. Check object- and function-level authorization on APIs
+
+Design review misses the commonest API authorization failure: an endpoint that authenticates the caller and then loads a record by identifier without checking that the caller owns it. Read `references/api-object-authorization.md` and walk it against every endpoint that takes an identifier — in the path, query, body or headers — and every endpoint that performs a privileged action.
+
+Record a verdict per endpoint: ownership checked, not checked, or not examined.
 
 ## Output
 

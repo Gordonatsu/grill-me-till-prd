@@ -97,3 +97,7 @@ Then name the opponent class and the single weakest link. Do not recommend a con
 
 - `references/opponent-profiles.md` — the four opponent classes, their methods, and how attacks scale.
 - `references/incentive-check.md` — recurring patterns where guards are rewarded for not guarding, and what to do about it.
+
+## Related skills
+
+- `api-business-logic-review` — concrete API abuse patterns (trust assumptions, documentation that states a rule instead of enforcing it, client-supplied flags the server believes) for when the control under review is an API feature.
