@@ -67,12 +67,52 @@ did not become skills: that material is process rather than instrument, so it li
 | [access-control-review](skills/security-expert/access-control-review) | Policy models, mechanism classes, reference-monitor properties, and the failure catalogue from memory safety to confused deputy to environmental creep. |
 | [distributed-failure-review](skills/security-expert/distributed-failure-review) | Stale security state, mis-ordered updates, deadlock, non-convergence, time as an attack surface, recovery versus finality, and the ten naming principles. |
 | [inference-control-review](skills/security-expert/inference-control-review) | Whether "anonymised" data really is: re-identification, database reconstruction, active attacks, and when differential privacy is and is not the answer. |
-| [ledger-integrity-design](skills/security-expert/ledger-integrity-design) | Double-entry invariants, the Clark-Wilson model, dual control versus functional separation, prevent-detect-recover, and insider fraud patterns. |
+| [ledger-integrity-design](skills/security-expert/ledger-integrity-design) | Double-entry invariants, the Clark-Wilson model, dual control versus functional separation, prevent-detect-recover, insider fraud patterns, and the implementation checks on a payment path — pricing, idempotency, webhook signatures, rounding, reconciliation. |
 | [dual-control-design](skills/security-expert/dual-control-design) | Shared-control and threshold schemes, delegation and succession rules, collusion, compulsion, and maintenance paths that do not leak the unlock code. |
 | [biometric-system-review](skills/security-expert/biometric-system-review) | Verification versus identification statistics, error-rate trade-offs, recordings and freshness, population variation, collusion, compulsion, and the template-privacy claim. |
 | [side-channel-review](skills/security-expert/side-channel-review) | Timing, power, cache, glitching, microarchitectural, acoustic, optical, sensor and social channels — with the defences and how much each is worth. |
 | [privacy-and-data-protection](skills/security-expert/privacy-and-data-protection) | Purpose and legal basis, sensitive categories, retention and deletion, context boundaries, inference beyond what was collected, and the forensic consequences of logging. |
 | [dependability-metrics](skills/security-expert/dependability-metrics) | What testing can and cannot buy, the attacker-defender asymmetry, process assurance, the milk-or-wine question, and support lifetime as a security property. |
+
+## The API Security set
+
+Ten skills extracted from Corey J. Ball, *Hacking APIs* (No Starch Press, 2022). Same
+shape as the set above — review instruments, no source citations, auto-invocable so both
+the main agent and the Security Auditor can reach them. Six carry a `references/` folder
+for the attack catalogues; four are single files.
+
+They work at request level rather than design level, which is why they sit beside the
+Anderson set rather than inside it: the Anderson skills ask whether a control is sound,
+these ask what an endpoint does when it is called the wrong way.
+
+| Skill | What it gives you |
+| --- | --- |
+| [api-authentication-review](skills/security-expert/api-authentication-review) | Token entropy and predictability, JWT none / algorithm-switch / secret-crack attacks, spraying, reset and MFA brute force. |
+| [api-mass-assignment](skills/security-expert/api-mass-assignment) | Over-posting: binding, allowlists, variable discovery from docs and fuzzing, and the chain from mass assignment to account takeover. |
+| [api-data-exposure-review](skills/security-expert/api-data-exposure-review) | Response minimisation, over-broad serializers, nested objects carrying other people, verbose errors, header and status-code oracles. |
+| [api-injection-review](skills/security-expert/api-injection-review) | SQL, NoSQL operator, OS command, path traversal, XSS and cross-API scripting, SSRF and unsafe deserialisation, with JSON type confusion as the API-specific enabler. |
+| [api-input-fuzzing](skills/security-expert/api-input-fuzzing) | Payload choice, baselines, anomaly detection, and the wide-versus-deep decision. |
+| [api-security-misconfiguration](skills/security-expert/api-security-misconfiguration) | Headers, transport, defaults, accepted methods, debug and pre-production leftovers, uploads, cross-origin policy. |
+| [api-rate-limit-review](skills/security-expert/api-rate-limit-review) | Where limits are enforced, what identifies a caller, lax limits, path and header bypasses. |
+| [api-attack-surface-inventory](skills/security-expert/api-attack-surface-inventory) | Routes from source, specification drift, discoverable hosts and versions, retired and pre-production endpoints, exposed secrets. |
+| [api-business-logic-review](skills/security-expert/api-business-logic-review) | Trust assumptions, documentation that states a rule instead of enforcing it, client-supplied flags, limits and state machines. |
+| [graphql-security-review](skills/security-expert/graphql-security-review) | Introspection and IDE exposure, the schema as authorization model, per-field checks, depth and batching amplification. |
+
+Two of the Anderson skills were enriched rather than duplicated:
+`access-control-review` gained `references/api-object-authorization.md` (BOLA and BFLA
+at request level) and a new step pointing at it; `security-design-frame` gained a
+pointer to `api-business-logic-review`.
+
+A later coverage pass closed three gaps in the auditor's domains. `api-injection-review`
+gained `references/ssrf-and-deserialisation.md` and two new steps — SSRF with the cloud
+metadata endpoint, unsafe deserialisation, XXE — none of which appear in the book, so that
+file is operational practice rather than an extract. `ledger-integrity-design` gained
+`references/payment-implementation.md`, the payment path at implementation level. The
+skills-with-`references/` counts above are unchanged: both files went into skills that
+already carried a catalogue. The auditor's secrets row now routes to the
+`secrun-qoder-plugin` `secret-scan` skill. Domains 8 (client-side and platform) and 10
+(supply chain and DevSecOps) still have no skill: neither book covers them as an instrument,
+and closing them properly needs its own source.
 
 ## Install
 
@@ -124,11 +164,26 @@ skills/
     ├── biometric-system-review/
     ├── side-channel-review/
     ├── privacy-and-data-protection/
-    └── dependability-metrics/
+    ├── dependability-metrics/
+    ├── api-authentication-review/
+    ├── api-mass-assignment/
+    ├── api-data-exposure-review/
+    ├── api-injection-review/
+    ├── api-input-fuzzing/
+    ├── api-security-misconfiguration/
+    ├── api-rate-limit-review/
+    ├── api-attack-surface-inventory/
+    ├── api-business-logic-review/
+    └── graphql-security-review/
 ```
 
 One directory per skill, named after the skill. `SKILL.md` is the entry point; a
 skill may also carry `references/`, `scripts/` or `assets/` beside it.
+
+`raw/` holds extracted material that is deliberately **not** installed: skills built
+from a source but not selected for the live set, kept so they can be promoted later
+without redoing the work. Nothing under it should be copied into an agent's skills
+directory by default.
 
 ## Lineage
 
@@ -149,4 +204,19 @@ the four-pillar frame, Clark-Wilson, the lattice model, the naming principles �
 are the author's own, as are the attack and failure names. They carry no source
 citations by design: each skill is written as an operational procedure the agent
 runs, not as an annotated extract, so the book stays the reference rather than the
-skill.
+skill. One provenance exception: `ledger-integrity-design/references/payment-implementation.md`
+is payment-systems practice rather than Anderson — the book covers the design layer, and the
+implementation layer was the gap.
+
+The ten `api-*` and GraphQL skills under `skills/security-expert/` are extracted from
+Corey J. Ball, *Hacking APIs* (No Starch Press, 2022). The book is offensive — a
+workshop for authorised API penetration testing — so each skill was rewritten as a
+review instrument: what to check, what the failure looks like, and what the fix is.
+The attack names (BOLA, BFLA, the none attack, the algorithm switch, blind mass
+assignment, wide and deep fuzzing) are the book's own. As with the Anderson set, they
+carry no citations; the book stays the reference. A browsable chapter library for the
+book is kept outside this repo. The one file the book does not supply is
+`api-injection-review/references/ssrf-and-deserialisation.md`: the extracted text carries
+zero occurrences of *SSRF*, *deserial-* or *webhook*, so that catalogue is practice, not
+extract.
+
